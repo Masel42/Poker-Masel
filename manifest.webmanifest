@@ -2,7 +2,7 @@
   "id": "./index.html",
   "name": "Poker Masel — калькулятор шансов",
   "short_name": "Poker Masel",
-  "description": "Офлайн-анализ Texas Hold'em: карты, шансы, диапазоны, эквити, EV и история раздач.",
+  "description": "Офлайн-калькулятор Texas Hold’em: шансы, графики, стартовые руки и покерные комбинации.",
   "lang": "ru",
   "start_url": "./index.html",
   "scope": "./",

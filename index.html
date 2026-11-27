@@ -1,7 +1,19 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#07130f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Poker Masel"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="description" content="Poker Masel v0.7 — офлайн калькулятор Texas Hold'em: индивидуальные диапазоны, импорт/экспорт раздач и EV"><title>Poker Masel — покерный калькулятор</title>
-<style>
-:root{font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#f0f8f3;background:#07130f;font-synthesis:none}*{box-sizing:border-box}body{margin:0;min-width:315px}button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.36;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #b5f4c9;outline-offset:2px}button,input,select{transition:border-color .12s,background .12s}header{display:flex;justify-content:space-between;gap:18px;align-items:center;margin:4px 0 23px}.shell{max-width:1190px;padding:22px 16px 48px;margin:0 auto}.brand{display:flex;align-items:center;gap:10px}.brand-icon{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:#56dba1;color:#092016;font-size:28px;font-weight:900;box-shadow:0 8px 26px #31966555}.brand-name{font-size:26px;font-weight:850;letter-spacing:-1.05px;line-height:1.1}.brand-name em{color:#69e0ab;font-style:normal}.subtitle{font-size:12px;color:#a9c2b4;margin-top:5px}.offtag{font-size:12px;color:#bef4d4;background:#183e2e;border:1px solid #346e50;padding:7px 10px;border-radius:999px;white-space:nowrap}.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,0.88fr);gap:17px;align-items:start}.panel{background:linear-gradient(145deg,#132920,#12241d);border:1px solid #2d4939;border-radius:19px;padding:20px;box-shadow:0 10px 25px #0003}.panel h2{font-size:18px;margin:0 0 14px;letter-spacing:-.25px}.panel h3{font-size:14px;margin:0 0 11px}.small{color:#9db9aa;font-size:12px;line-height:1.55}.muted{color:#a4bbad;font-size:13px}.line{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:15px 0}.line label{font-size:13px}.line strong{font-size:14px}.segmented{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:5px;background:#0b1a14;border:1px solid #294132;border-radius:12px;gap:5px;margin-bottom:18px}.segmented button{background:none;border:0;border-radius:8px;color:#acbeae;padding:10px 2px;font-size:12px}.segmented .active{background:#2c684b;color:white;font-weight:750}.tablefelt{display:flex;flex-direction:column;align-items:center;justify-content:space-around;gap:14px;padding:30px 8px;min-height:315px;border-radius:110px;background:radial-gradient(ellipse at 50% 22%,#206449 0%,#164c38 43%,#0d3226 100%);border:1px solid #397a59;outline:5px solid #102b20;outline-offset:-9px;box-shadow:inset 0 18px 40px #041b1460}.caption{color:#b5e0c8;text-transform:uppercase;letter-spacing:1.7px;font-weight:780;font-size:10px}.cardset{display:flex;justify-content:center;gap:7px}.playing{width:58px;height:84px;border:2px solid #fff;background:#fff;color:#162219;border-radius:9px;box-shadow:0 7px 11px #001a1480;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;font-size:26px;font-weight:850;flex-shrink:0}.playing small{font-size:23px}.playing.red{color:#d53848}.playing.empty{background:#ffffff13;border:2px dashed #8bccaa;color:#a5dabb}.playing.closed{background:#123c2c;border:1px solid #367a5c;color:#679c82;box-shadow:none}.playing.selected{outline:3px solid #79f2b5;outline-offset:3px}.step{display:flex;align-items:center;gap:10px}.step button{height:34px;width:34px;background:#214b36;border:1px solid #3b7753;border-radius:8px;color:white;font-size:21px}.step strong{min-width:20px;text-align:center}.select, .number{padding:10px;background:#0d1e17;color:#eaf8f1;border:1px solid #456c54;border-radius:9px;max-width:55%;font-size:13px}.number{width:126px}.button{display:inline-flex;align-items:center;justify-content:center;background:transparent;color:#d0f0db;border:1px solid #436d54;border-radius:10px;padding:10px 12px;font-size:13px;font-weight:650;gap:6px}.button:hover:not(:disabled){background:#265039}.primary{background:#65e3a8;border-color:#65e3a8;color:#0a2519;font-size:15px;font-weight:800;padding:14px}.primary:hover:not(:disabled){background:#8bf2bd}.wide{width:100%}.buttonrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.buttonrow button{flex:1}.picker{margin:15px 0 2px;background:#071c13;padding:12px;border:1px solid #347d54;border-radius:13px}.picker h3{margin:0}.pickerhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.suitline{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:4px;margin:5px 0}.pick{color:#13231b;background:#f1faf3;border:0;border-radius:5px;min-height:41px;font-size:10px;font-weight:850;padding:3px 0}.pick span{display:block;font-size:15px}.pick.red{color:#d73743}.pick:disabled{opacity:.18}.rangeintro{display:flex;justify-content:space-between;gap:10px;align-items:center}.rangeintro .small{max-width:72%}.rangepanel{background:#0b1e15;border-radius:12px;border:1px solid #315c42;margin-top:11px;padding:13px}.rangehead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}.rangehead strong{font-size:13px}.range-scroll{max-width:100%;overflow-x:auto;padding:2px 0 8px}.rangegrid{display:grid;grid-template-columns:repeat(13,minmax(31px,1fr));gap:3px;min-width:437px}.range-cell{min-width:0;aspect-ratio:1.08;border:1px solid #365541;background:#182b21;border-radius:5px;color:#9fb3a5;padding:0;font-size:10px;font-weight:650}.range-cell.pair.active{background:#328466;border-color:#54d6a0;color:#fff}.range-cell.suited.active{background:#2866a3;border-color:#509ee6;color:#fff}.range-cell.offsuit.active{background:#9c6f34;border-color:#dfad52;color:#fff}.range-cell:hover{filter:brightness(1.25)}.rangekey{display:flex;flex-wrap:wrap;gap:13px;font-size:11px;color:#accaba;margin:9px 0 0}.rangekey span:before{display:inline-block;content:"";width:9px;height:9px;border-radius:2px;margin-right:5px;background:#328466}.rangekey span:nth-child(2):before{background:#2866a3}.rangekey span:nth-child(3):before{background:#9c6f34}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.metric{text-align:center;border-radius:11px;padding:14px 5px;background:#0a1c14}.metric b{display:block;font-size:27px;margin-top:5px;letter-spacing:-1px}.metric:nth-child(1) b{color:#64e6a7}.metric:nth-child(2) b{color:#ffdc8b}.metric:nth-child(3) b{color:#fa979b}.probbar{display:flex;overflow:hidden;border-radius:999px;background:#2b4434;height:12px;margin:16px 0 7px}.probbar span:nth-child(1){background:#57d89b}.probbar span:nth-child(2){background:#f0c566}.probbar span:nth-child(3){background:#d67583}.submetrics{margin-top:12px;border-top:1px solid #2a4335}.detail{display:flex;justify-content:space-between;gap:14px;border-bottom:1px solid #2a4636;padding:10px 0;font-size:13px}.detail:last-child{border-bottom:0}.detail b{font-weight:780;text-align:right}.section{margin-top:23px}.help{margin-top:11px;font-size:12px;color:#b6cbbf;line-height:1.6}.status{font-size:12px;line-height:1.55;color:#aadac1;margin-top:10px}.progress{height:7px;background:#224331;border-radius:999px;margin-top:12px;overflow:hidden}.progress span{display:block;height:100%;background:#62e9ac;width:0;transition:width .1s}.rows .detail{font-size:12px}.rows .detail b{font-size:13px}.full{grid-column:1/-1}.history{display:grid;gap:8px}.historyitem{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0e2119;border:1px solid #2e4a38;border-radius:10px;padding:11px}.historyitem>div{min-width:0}.historyitem strong{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.historyitem small{display:block;color:#9bb8aa;font-size:11px;margin-top:4px}.historyitem .button{padding:8px 10px;white-space:nowrap}.hintbox{background:#0d261b;border-left:3px solid #5bd7a2;padding:12px 13px;border-radius:0 10px 10px 0;color:#b9d7c7;font-size:12px;line-height:1.65}.footer{padding:27px 1px 0;color:#91b09d;font-size:12px;line-height:1.65}.footer b{color:#c5e2d0}.hidden{display:none!important}@media(max-width:830px){.grid{grid-template-columns:1fr}.shell{max-width:650px}.panel{padding:17px}}@media(max-width:430px){.shell{padding:12px 9px 33px}.brand-name{font-size:23px}.brand-icon{width:39px;height:39px;font-size:24px}.offtag{font-size:10px;padding:7px}.playing{width:49px;height:73px;font-size:22px}.playing small{font-size:18px}.cardset{gap:5px}.tablefelt{border-radius:75px;min-height:280px;padding:29px 6px}.pick{font-size:9px;min-height:37px}.pick span{font-size:13px}.metric b{font-size:23px}.line{gap:8px}.line label{font-size:12px}.panel{padding:14px}.buttonrow .button{font-size:11px}}
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#07130f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Poker Masel">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="Калькулятор шансов Texas Hold’em, графики эквити и таблицы покерных комбинаций.">
+  <title>Poker Masel — покерный калькулятор</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon-192.png" sizes="192x192">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <style>
+:root{font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#f0f8f3;background:#07130f;font-synthesis:none}*{box-sizing:border-box}body{margin:0;min-width:315px}button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.36;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #b5f4c9;outline-offset:2px}button,input,select{transition:border-color .12s,background .12s}header{display:flex;justify-content:space-between;gap:18px;align-items:center;margin:4px 0 23px}.shell{max-width:1190px;padding:22px 16px 48px;margin:0 auto}.brand{display:flex;align-items:center;gap:10px}.brand-icon{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:#56dba1;color:#092016;font-size:28px;font-weight:900;box-shadow:0 8px 26px #31966555}.brand-name{font-size:26px;font-weight:850;letter-spacing:-1.05px;line-height:1.1}.brand-name em{color:#69e0ab;font-style:normal}.subtitle{font-size:12px;color:#a9c2b4;margin-top:5px}.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,0.88fr);gap:17px;align-items:start}.panel{background:linear-gradient(145deg,#132920,#12241d);border:1px solid #2d4939;border-radius:19px;padding:20px;box-shadow:0 10px 25px #0003}.panel h2{font-size:18px;margin:0 0 14px;letter-spacing:-.25px}.panel h3{font-size:14px;margin:0 0 11px}.small{color:#9db9aa;font-size:12px;line-height:1.55}.muted{color:#a4bbad;font-size:13px}.line{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:15px 0}.line label{font-size:13px}.line strong{font-size:14px}.segmented{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:5px;background:#0b1a14;border:1px solid #294132;border-radius:12px;gap:5px;margin-bottom:18px}.segmented button{background:none;border:0;border-radius:8px;color:#acbeae;padding:10px 2px;font-size:12px}.segmented .active{background:#2c684b;color:white;font-weight:750}.tablefelt{display:flex;flex-direction:column;align-items:center;justify-content:space-around;gap:14px;padding:30px 8px;min-height:315px;border-radius:110px;background:radial-gradient(ellipse at 50% 22%,#206449 0%,#164c38 43%,#0d3226 100%);border:1px solid #397a59;outline:5px solid #102b20;outline-offset:-9px;box-shadow:inset 0 18px 40px #041b1460}.caption{color:#b5e0c8;text-transform:uppercase;letter-spacing:1.7px;font-weight:780;font-size:10px}.cardset{display:flex;justify-content:center;gap:7px}.playing{width:58px;height:84px;border:2px solid #fff;background:#fff;color:#162219;border-radius:9px;box-shadow:0 7px 11px #001a1480;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;font-size:26px;font-weight:850;flex-shrink:0}.playing small{font-size:23px}.playing.red{color:#d53848}.playing.empty{background:#ffffff13;border:2px dashed #8bccaa;color:#a5dabb}.playing.closed{background:#123c2c;border:1px solid #367a5c;color:#679c82;box-shadow:none}.playing.selected{outline:3px solid #79f2b5;outline-offset:3px}.step{display:flex;align-items:center;gap:10px}.step button{height:34px;width:34px;background:#214b36;border:1px solid #3b7753;border-radius:8px;color:white;font-size:21px}.step strong{min-width:20px;text-align:center}.button{display:inline-flex;align-items:center;justify-content:center;background:transparent;color:#d0f0db;border:1px solid #436d54;border-radius:10px;padding:10px 12px;font-size:13px;font-weight:650;gap:6px}.button:hover:not(:disabled){background:#265039}.primary{background:#65e3a8;border-color:#65e3a8;color:#0a2519;font-size:15px;font-weight:800;padding:14px}.primary:hover:not(:disabled){background:#8bf2bd}.wide{width:100%}.buttonrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.buttonrow button{flex:1}.picker{margin:15px 0 2px;background:#071c13;padding:12px;border:1px solid #347d54;border-radius:13px}.picker h3{margin:0}.pickerhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.suitline{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:4px;margin:5px 0}.pick{color:#13231b;background:#f1faf3;border:0;border-radius:5px;min-height:41px;font-size:10px;font-weight:850;padding:3px 0}.pick span{display:block;font-size:15px}.pick.red{color:#d73743}.pick:disabled{opacity:.18}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.metric{text-align:center;border-radius:11px;padding:14px 5px;background:#0a1c14}.metric b{display:block;font-size:27px;margin-top:5px;letter-spacing:-1px}.metric:nth-child(1) b{color:#64e6a7}.metric:nth-child(2) b{color:#ffdc8b}.metric:nth-child(3) b{color:#fa979b}.probbar{display:flex;overflow:hidden;border-radius:999px;background:#2b4434;height:12px;margin:16px 0 7px}.probbar span:nth-child(1){background:#57d89b}.probbar span:nth-child(2){background:#f0c566}.probbar span:nth-child(3){background:#d67583}.submetrics{margin-top:12px;border-top:1px solid #2a4335}.detail{display:flex;justify-content:space-between;gap:14px;border-bottom:1px solid #2a4636;padding:10px 0;font-size:13px}.detail:last-child{border-bottom:0}.detail b{font-weight:780;text-align:right}.section{margin-top:23px}.help{margin-top:11px;font-size:12px;color:#b6cbbf;line-height:1.6}.status{font-size:12px;line-height:1.55;color:#aadac1;margin-top:10px}.progress{height:7px;background:#224331;border-radius:999px;margin-top:12px;overflow:hidden}.progress span{display:block;height:100%;background:#62e9ac;width:0;transition:width .1s}.historyitem>div{min-width:0}.footer{padding:27px 1px 0;color:#91b09d;font-size:12px;line-height:1.65}.footer b{color:#c5e2d0}.hidden{display:none!important}@media(max-width:830px){.grid{grid-template-columns:1fr}.shell{max-width:650px}.panel{padding:17px}}@media(max-width:430px){.shell{padding:12px 9px 33px}.brand-name{font-size:23px}.brand-icon{width:39px;height:39px;font-size:24px}.playing{width:49px;height:73px;font-size:22px}.playing small{font-size:18px}.cardset{gap:5px}.tablefelt{border-radius:75px;min-height:280px;padding:29px 6px}.pick{font-size:9px;min-height:37px}.pick span{font-size:13px}.metric b{font-size:23px}.line{gap:8px}.line label{font-size:12px}.panel{padding:14px}.buttonrow .button{font-size:11px}}
 /* v0.4: opponent cards, persistent palette and next-card equity map */
 .villain-box{margin:16px 0 10px;background:#0c2017;border:1px solid #365540;border-radius:14px;padding:13px 12px}
 .villain-header{display:flex;justify-content:space-between;align-items:flex-start;gap:9px;margin-bottom:12px}
@@ -20,7 +32,7 @@
 .next-legend span:nth-child(2) em{background:#4a2a2b;border-color:#b15d60}.next-legend span:nth-child(3) em{background:#243829;border-color:#45624c}
 @media(max-width:450px){.nextmap{gap:2px}.nextcard{min-height:43px;padding:5px 0}.nextcard strong{font-size:10px}.nextcard span{font-size:9px}.picker{padding:10px}.pick{min-height:38px}}
 
-/* v0.5: equity over streets and call EV scenario comparison */
+/* v0.5: equity over streets */
 .trail-plot{border-radius:12px;border:1px solid #315440;background:#0c1e17;padding:9px;margin-top:11px;overflow:hidden}
 .trail-plot svg{display:block;width:100%;height:auto;min-height:135px;max-height:215px}
 .trail-values{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:9px}
@@ -28,29 +40,7 @@
 .trail-stage span{display:block;color:#9fc2ac;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .trail-stage b{display:block;font-size:16px;color:#77efb5;padding-top:4px}
 .trail-stage.empty b{color:#607668}
-.ev-section{margin:12px 0;padding:13px 12px;border-radius:11px;background:#0b2117;border:1px solid #315440}
-.ev-section h4{font-size:13px;margin:0 0 9px}
-.ev-table{display:grid;gap:5px}
-.ev-head,.ev-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr) minmax(0,1.1fr);gap:6px;align-items:center;padding:6px 7px;font-size:11px}
-.ev-head{color:#a3bdae;border-bottom:1px solid #2c4535;font-size:10px}
-.ev-row{border-radius:7px;background:#123023}
-.ev-row.current{border:1px solid #4dbc88;background:#17442f}
-.ev-row span:last-child,.ev-head span:last-child{text-align:right}
-.ev-positive{color:#84ecc0;font-weight:750}.ev-negative{color:#f4a8a8;font-weight:750}.ev-neutral{color:#e8d2a0;font-weight:750}
 @media(max-width:400px){.trail-stage b{font-size:14px}.trail-stage span{font-size:9px}.trail-plot{padding:4px}}
-
-/* v0.6: per-player ranges and portable history */
-.range-heading{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 9px}
-.range-heading h3{margin:0}.opponent-tabs{display:flex;gap:6px;overflow-x:auto;padding:1px 1px 9px;scrollbar-color:#4f8f70 #0b1a14}
-.opponent-tab{flex:0 0 auto;border:1px solid #355943;border-radius:9px;padding:9px 11px;background:#0e2118;color:#b4d5c1;font-size:12px;font-weight:650}
-.opponent-tab.active{color:#06231a;background:#80eab6;border-color:#80eab6}
-.copy-ranges{width:100%;margin:0 0 12px}.save-controls{margin-top:12px;display:grid;gap:6px}
-.save-controls label{font-size:12px;color:#c3decd}.save-controls input,.save-controls textarea,.history-search input{width:100%;font:inherit;color:#ecf8f1;background:#0b1b14;border:1px solid #41634e;border-radius:9px;padding:10px;resize:vertical}
-.save-controls input::placeholder,.save-controls textarea::placeholder,.history-search input::placeholder{color:#839e8e}
-.history-toolbar{display:flex;justify-content:space-between;align-items:end;gap:14px;margin:16px 0 10px;flex-wrap:wrap}
-.history-search{flex:1;min-width:200px;display:grid;gap:7px}.history-buttons{display:flex;gap:8px;flex-wrap:wrap}
-.history-actions{display:flex;gap:6px;flex-shrink:0}.historynote{white-space:normal!important;overflow-wrap:anywhere;max-width:50ch}
-@media(max-width:430px){.history-toolbar{align-items:stretch}.history-buttons{width:100%}.history-buttons .button{flex:1}.opponent-tab{padding:9px 10px}.historyitem{align-items:flex-start}.historyitem .button{padding:8px 7px;font-size:12px}}
 
 /* Card picker and install controls */
 .card-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:15px 0 10px}
@@ -60,62 +50,153 @@
 #installPanel{background:linear-gradient(145deg,#142e22,#0b211c)}
 #installApp:not([hidden]){background:#65e3a8;color:#092317;border-color:#65e3a8}
 
-/* iPhone: honor the notch/home indicator and avoid Safari focus zoom. */
+/* iPhone: honor the notch/home indicator. */
 :root{color-scheme:dark}
-select.select{-webkit-appearance:none;appearance:none;background-color:#0d1e17;background-image:linear-gradient(45deg,transparent 50%,#d0f0db 50%),linear-gradient(135deg,#d0f0db 50%,transparent 50%);background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:28px}
 [hidden]{display:none!important}
-.history{grid-template-columns:minmax(0,1fr)}
-.historyitem{min-width:0}
 .shell{padding-top:max(22px,env(safe-area-inset-top));padding-right:max(16px,env(safe-area-inset-right));padding-bottom:max(48px,env(safe-area-inset-bottom));padding-left:max(16px,env(safe-area-inset-left))}
-@media(max-width:830px){input,textarea,.select,.number{font-size:16px}}
 @media(max-width:430px){.shell{padding-top:max(12px,env(safe-area-inset-top));padding-right:max(9px,env(safe-area-inset-right));padding-bottom:max(33px,env(safe-area-inset-bottom));padding-left:max(9px,env(safe-area-inset-left))}}
-@media(max-width:360px){header{flex-wrap:wrap;gap:10px}.playing{width:42px;height:65px}.cardset{gap:4px}.panel{min-width:0}.select{min-width:0}.rangeintro .small{max-width:60%}}
+@media(max-width:360px){header{flex-wrap:wrap;gap:10px}.playing{width:42px;height:65px}.cardset{gap:4px}.panel{min-width:0}}
+
+.brand h1{margin:0}
+header{margin-bottom:16px}
+.section-nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.section-nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid #365b47;border-radius:9px;color:#d4f2de;font-size:13px;text-decoration:none}
+.section-nav a:hover,.section-nav a:focus-visible{background:#214b36}
+.panel{min-width:0;scroll-margin-top:12px}
+.tablefelt{min-height:260px;padding:20px 8px;gap:10px}
+.step button{width:44px;height:44px}
+#cancel{margin-top:8px}
+.next-legend{grid-column:1/-1}
+.distribution{display:grid;gap:10px}
+.distribution-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;color:#eaf7ee}
+.distribution-row strong{font-variant-numeric:tabular-nums}
+.distribution-bar{grid-column:1/-1;height:7px;border-radius:6px;background:#293f35;overflow:hidden}
+.distribution-bar span{display:block;height:100%;border-radius:inherit;background:#64dca2}
+
+.hand-legend{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;padding:0;list-style:none}
+.hand-legend li{padding:3px 7px;border-radius:5px;font-size:11px;line-height:1.4}
+#preflop-current{color:#d7f5e3}
+.preflop-table{table-layout:fixed;border-spacing:2px;width:100%;font-size:clamp(9px,2.35vw,13px);font-weight:650;text-align:center}
+.preflop-table th{color:#a8c4b4;font-weight:600}
+.preflop-table td,.preflop-table th{height:clamp(20px,4.7vw,36px);padding:0;white-space:nowrap;border-radius:4px}
+.pair{color:#e3fdef;background:#225640}
+.suited{color:#e4f1ff;background:#244867}
+.offsuit{color:#ffedce;background:#573e24}
+.preflop-table [aria-current]{box-shadow:inset 0 0 0 2px #fff;color:#fff;font-weight:850}
+
+.ranking-list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:9px}
+.ranking-list li{padding:10px 12px;border:1px solid #2f4d3e;border-radius:9px;background:#0e2119}
+.ranking-list strong{font-size:14px}
+.ranking-list p{margin:3px 0 7px;color:#abc7b6;font-size:12px;line-height:1.4}
+.rank-example{display:flex;gap:4px;flex-wrap:wrap}
+.rank-example span{min-width:33px;padding:2px 4px;border-radius:4px;background:#eaf2ec;color:#15291e;font-size:13px;font-weight:700;text-align:center}
+.rank-example .red{color:#a62136}
+.footer summary{cursor:pointer}
+.footer p:empty{display:none}
+@media(max-width:430px){
+  .tablefelt{min-height:224px;border-radius:54px}
+  .villain-box{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px}
+  .villain-header{margin:0;min-width:0;flex-direction:column;gap:6px}
+  .villain-header .button{min-height:34px;padding:5px 9px}
+  .villain-box .playing{width:42px;height:57px;font-size:20px}
+  .optional{display:block;padding-left:0}
+  .preflop-table{border-spacing:1px}
+}
 
 </style>
-<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icons/icon-192.png" sizes="192x192"><link rel="apple-touch-icon" href="./icons/icon-192.png"></head><body><main class="shell">
-<header><div class="brand"><div class="brand-icon">♠</div><div><div class="brand-name">Poker <em>Masel</em></div><div class="subtitle">Покерный калькулятор · Texas Hold'em</div></div></div><span class="offtag">● Без интернета</span></header>
-<div class="grid">
-<section class="panel"><h2>Карты раздачи</h2><div class="segmented" id="stages" aria-label="Этап игры"></div>
-<div class="tablefelt"><div class="caption">Общие карты</div><div class="cardset" id="board"></div><div class="caption">Ваши карты</div><div class="cardset" id="hole"></div></div>
-<div class="villain-box"><div class="villain-header"><div><strong>Карты первого соперника <span class="optional">необязательно</span></strong><div class="small">Если знаете карты оппонента, укажите обе.</div></div><button class="button" id="clearVillain">Сбросить</button></div><div class="cardset" id="villain"></div><p class="small">При нескольких соперниках первый использует указанные карты, у остальных — индивидуальные диапазоны ниже.</p></div>
-<div class="card-controls"><p class="small">Нажмите на место карты, чтобы открыть палитру. После выбора она перейдёт к следующему пустому месту.</p><button class="button" type="button" id="undo" disabled title="Отменить последнее изменение (Ctrl+Z)">↶ Отменить</button></div>
-<div class="status card-status" id="cardStatus" role="status"></div>
-<div id="picker" class="picker hidden" aria-live="polite"></div>
-<div class="line"><label>Количество соперников</label><div class="step"><button id="minus" aria-label="Меньше соперников">−</button><strong id="opponents">1</strong><button id="plus" aria-label="Больше соперников">+</button></div></div>
-<div class="range-heading"><h3>Индивидуальные диапазоны</h3><span class="small">1–9 соперников</span></div>
-    <div class="opponent-tabs" id="opponentTabs" aria-label="Выберите соперника для настройки диапазона"></div>
-    <div class="line"><label for="rangeMode" id="rangeSubject">Диапазон игрока 1</label><select class="select" id="rangeMode"><option value="random">Любые руки</option><option value="tight">Тайтовый · ~10%</option><option value="balanced">Средний · ~23%</option><option value="loose">Лузовый</option><option value="custom">Свой диапазон</option></select></div>
-    <p id="rangeIgnored" class="small hidden">Карты первого оппонента известны — его диапазон игнорируется при расчёте.</p>
-    <button class="button copy-ranges" id="copyRanges">Скопировать этот диапазон остальным</button>
-<div class="rangeintro"><span id="rangePct" class="small">—</span><button class="button" id="rangeEdit">Показать сетку</button></div>
-<div id="rangePanel" class="rangepanel hidden"><div class="rangehead"><strong>169 типов стартовых рук</strong><span id="rangeCount" class="small"></span></div><p class="small">Нажимайте на клетки, чтобы создать свой диапазон. Изменения применяются только к выбранному сопернику с неизвестными картами.</p><div class="range-scroll"><div class="rangegrid" id="rangeGrid" aria-label="Матрица стартовых рук"></div></div><div class="rangekey"><span>Пары</span><span>Одной масти (s)</span><span>Разных мастей (o)</span></div><div class="buttonrow"><button class="button" id="rangeAll">Выбрать всё</button><button class="button" id="rangeClear">Очистить диапазон</button></div></div>
-<div class="line"><label for="iterations">Симуляции Монте-Карло</label><select class="select" id="iterations"><option value="2000">2 000 · быстро</option><option value="10000" selected>10 000</option><option value="50000">50 000 · точнее</option></select></div>
-<p class="small">Точный перебор доступен при одном сопернике на тёрне и ривере, а при известных картах соперника — также на флопе. При нескольких соперниках используется взвешенная симуляция с учётом несовместимых карт. Низкая ESS означает менее устойчивую оценку.</p>
-<button id="run" class="button primary wide">Рассчитать шансы</button><button id="cancel" class="button wide hidden" style="margin-top:8px">Прервать расчёт</button><div id="progress" class="progress hidden"><span id="progressbar"></span></div><div id="status" class="status" aria-live="polite">Выберите карты и запустите расчёт.</div>
-<div class="save-controls"><label for="handName">Название раздачи</label><input type="text" id="handName" maxlength="80" placeholder="Например, AA против двух соперников"></div>
-    <div class="save-controls"><label for="handNotes">Примечание (необязательно)</label><textarea id="handNotes" maxlength="500" rows="2" placeholder="Комментарий к раздаче..."></textarea></div>
-    <div class="buttonrow"><button class="button" id="clear">Очистить</button><button class="button" id="example">Пример</button><button class="button" id="save">Сохранить раздачу</button></div>
-</section>
-<section class="panel"><h2>Ваши шансы</h2><div class="metrics"><div class="metric"><div class="muted">Победа</div><b id="win">—</b></div><div class="metric"><div class="muted">Ничья</div><b id="tie">—</b></div><div class="metric"><div class="muted">Поражение</div><b id="lose">—</b></div></div><div class="probbar" aria-label="Соотношение вероятностей"><span id="winbar"></span><span id="tiebar"></span><span id="losebar"></span></div><div class="submetrics"><div class="detail"><span>Эквити · ожидаемая доля банка</span><b id="equity">—</b></div><div class="detail"><span>Текущая комбинация</span><b id="current">—</b></div><div class="detail"><span>Способ расчёта</span><b id="modeLabel">—</b></div><div class="detail"><span>Погрешность оценки эквити</span><b id="confidence">—</b></div></div>
-<div class="section"><h3>Ауты и улучшение</h3><p id="outs" class="help">Укажите карты флопа или тёрна.</p><p id="outsOther" class="small"></p><p class="small">Подсчитываются улучшения собственной руки, а не гарантированно выигрышные ауты.</p><p id="nuts" class="small">Натс будет оценён после выбора карт.</p></div>
-<div class="section"><h3>Что будет после следующей карты?</h3><p class="small" id="nextMeta">Доступно на флопе и тёрне после расчёта.</p><div id="nextMap" class="nextmap"></div><p class="small">На каждой карте — ваше эквити при её выходе следующей. Нажмите на неё, чтобы открыть следующую улицу с выбранной картой. Для Монте-Карло это приблизительные оценки, иногда с заметной погрешностью.</p></div>
-<div class="section" id="equityTrail"><h3>Эквити по улицам раздачи</h3><p id="trailMeta" class="small">График заполняется после расчётов одной раздачи на разных этапах.</p><div id="trailPlot" class="trail-plot" aria-label="График эквити по улицам"></div><div id="trailValues" class="trail-values"></div><p class="small">График объединяет только рассчитанные этапы одной раздачи с теми же картами игрока и настройками оппонентов. Пропущенные этапы не оцениваются автоматически.</p></div>
-<div class="section"><h3>Pot Odds · EV колла или фолда</h3><div class="line"><label for="pot">Банк до ставки соперника</label><input class="number" id="pot" type="number" min="0" value="100" step="any" inputmode="decimal"></div><div class="line"><label for="call">Сумма для колла</label><input class="number" id="call" type="number" min="0" value="25" step="any" inputmode="decimal"></div><div class="detail"><span>Необходимое эквити</span><b id="potodds">—</b></div>
-<div class="detail"><span>EV колла (относительно фолда)</span><b id="evCall">—</b></div>
-<div class="detail"><span>EV фолда (от текущего момента)</span><b>0</b></div>
-<div class="detail"><span>Запас эквити над порогом</span><b id="edge">—</b></div>
-<div class="detail"><span>Максимальный колл при том же эквити</span><b id="maxCall">—</b></div>
-<p class="help" id="potnote">Сравнение появится после расчёта.</p>
-<div class="ev-section"><h4>Как размер ставки влияет на EV</h4><div class="ev-table" id="evScenarios"><p class="small">Рассчитайте эквити, чтобы сравнить размеры колла.</p></div></div><p class="small">«Банк до ставки» — сумма фишек в банке перед текущей ставкой противника. Предполагаются один колл, отсутствие рейка, будущих ставок и побочных банков. Эквити условно считается одинаковым при любых размерах колла: в реальности диапазон соперника может зависеть от ставки. EV не гарантирует прибыль.</p></div>
-<div class="section"><h3>Ваша итоговая комбинация</h3><div id="handdist" class="rows small">Появится после расчёта.</div><p class="small">Распределение лучшей комбинации на вскрытии.</p></div>
-<div class="section"><h3>Какие комбинации могут обыграть вас</h3><div id="threats" class="rows small">Появятся после расчёта.</div><p class="small">Для каждой категории — вероятность того, что хотя бы один противник соберёт такую комбинацию и окажется сильнее вас. Категории могут встречаться одновременно, поэтому проценты не обязаны давать 100%.</p></div>
-</section>
-<section class="panel full"><h2>История раздач</h2><p class="small">До 20 раздач локально в этом браузере: карты, настройки всех соперников, ставки, название и заметки. Для переноса на другое устройство скачайте JSON-резервную копию и импортируйте её. Импорт объединяет историю (максимум 20) и открывает текущую раздачу из файла, если она есть.</p>
-    <div class="history-toolbar"><div class="history-search"><input id="historySearch" type="search" placeholder="Поиск по названию, картам и заметкам" aria-label="Поиск по истории"><span id="historyCount" class="small"></span></div><div class="history-buttons"><button class="button" id="exportHistory">Экспорт JSON</button><button class="button" id="importHistory">Импорт JSON</button><input id="importFile" class="hidden" type="file" accept=".json,application/json" aria-label="Резервная копия Poker Masel"></div></div>
-    <p id="historyStatus" class="status" aria-live="polite"></p><div class="history" id="history"></div></section>
-<section class="panel full" id="installPanel"><h2>Установка Poker Masel</h2><p class="small">На iPhone откройте этот сайт в Safari: «Поделиться» → «На экран Домой» → «Добавить». Если есть переключатель «Открыть как веб-приложение», включите его. Дождитесь сообщения о готовности к работе без сети, затем запускайте Poker Masel с домашнего экрана.</p><p class="small">История хранится только на этом устройстве. Для переноса раздач используйте экспорт и импорт JSON. Данные Safari и приложения с домашнего экрана могут храниться отдельно; сохраните резервную копию перед переносом или очисткой данных.</p><button class="button" id="installApp" hidden>Установить приложение</button><p class="status" id="installStatus" role="status"></p><p class="status" id="offlineStatus" role="status"></p></section>
-<section class="panel full"><div class="hintbox"><b>Как интерпретировать расчёт:</b> «Победа» — единоличное первое место, «ничья» — разделение первого места, «поражение» — соперник сильнее. Эквити учитывает вашу долю банка при ничьих. Пресеты диапазонов — примеры возможных стартовых рук, а не предсказание реальных карт или действий соперника. При использовании Монте-Карло проценты приблизительные.</div></section>
-</div><footer class="footer"><b>Poker Masel v0.7</b> · Бесплатный офлайн-анализ раздач. Некоторые онлайн-покерные площадки запрещают подсказки во время игры — ознакомьтесь с их правилами.</footer>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <div class="brand"><div class="brand-icon" aria-hidden="true">♠</div><div><h1 class="brand-name">Poker <em>Masel</em></h1><div class="subtitle">Калькулятор Texas Hold’em</div></div></div>
+  </header>
+  <nav class="section-nav" aria-label="Разделы приложения">
+    <a href="#cards">Расчёт</a><a href="#preflop">Префлоп</a><a href="#hand-rankings">Комбинации</a>
+  </nav>
+
+  <div class="grid">
+    <section class="panel" id="cards" aria-labelledby="cards-title">
+      <h2 id="cards-title">Карты раздачи</h2>
+      <div class="segmented" id="stages" aria-label="Этап игры"></div>
+      <div class="tablefelt">
+        <div class="caption">Ваши карты</div><div class="cardset" id="hole"></div>
+        <div class="caption">Общие карты</div><div class="cardset" id="board"></div>
+      </div>
+      <div class="villain-box">
+        <div class="villain-header"><strong>Карты первого соперника <span class="optional">если известны</span></strong><button class="button" id="clearVillain">Сбросить</button></div>
+        <div class="cardset" id="villain"></div>
+      </div>
+      <div class="card-controls">
+        <p class="small">Нажмите на место карты, чтобы открыть палитру.</p>
+        <button class="button" type="button" id="undo" disabled title="Отменить последнее изменение (Ctrl+Z)">↶ Отменить</button>
+      </div>
+      <div class="status card-status" id="cardStatus" role="status"></div>
+      <div id="picker" class="picker hidden" aria-live="polite"></div>
+      <div class="line">
+        <span>Соперники</span>
+        <div class="step"><button id="minus" aria-label="Меньше соперников">−</button><strong id="opponents">1</strong><button id="plus" aria-label="Больше соперников">+</button></div>
+      </div>
+      <p class="small">Неизвестные карты соперников считаются случайными.</p>
+      <button id="run" class="button primary wide">Рассчитать шансы</button>
+      <button id="cancel" class="button wide hidden">Прервать расчёт</button>
+      <div id="progress" class="progress hidden" aria-hidden="true"><span id="progressbar"></span></div>
+      <p id="status" class="status" role="status">Выберите карты и запустите расчёт.</p>
+      <button class="button" id="clear">Очистить карты</button>
+    </section>
+
+    <section class="panel" id="results" aria-labelledby="results-title">
+      <h2 id="results-title">Ваши шансы</h2>
+      <div class="metrics">
+        <div class="metric"><div class="muted">Победа</div><b id="win">—</b></div>
+        <div class="metric"><div class="muted">Ничья</div><b id="tie">—</b></div>
+        <div class="metric"><div class="muted">Поражение</div><b id="lose">—</b></div>
+      </div>
+      <div class="probbar" aria-hidden="true"><span id="winbar"></span><span id="tiebar"></span><span id="losebar"></span></div>
+      <div class="submetrics">
+        <div class="detail"><span>Эквити · ожидаемая доля банка</span><b id="equity">—</b></div>
+        <div class="detail"><span>Текущая комбинация</span><b id="current">—</b></div>
+        <div class="detail"><span>Способ расчёта</span><b id="modeLabel">—</b></div>
+      </div>
+      <div class="section" id="equityTrail">
+        <h3>Эквити по улицам</h3>
+        <p class="small" id="trailMeta">Рассчитайте шансы на разных этапах раздачи.</p>
+        <div id="trailPlot" class="trail-plot"></div>
+        <div id="trailValues" class="trail-values"></div>
+      </div>
+      <div class="section">
+        <h3>Вероятность итоговой комбинации</h3>
+        <div id="handdist" class="distribution small">Появится после расчёта.</div>
+      </div>
+      <div class="section hidden" id="nextSection">
+        <h3>Эквити после следующей карты</h3>
+        <p class="small" id="nextMeta"></p>
+        <div id="nextMap" class="nextmap"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="preflop" aria-labelledby="preflop-title">
+      <h2 id="preflop-title">Стартовые руки на префлопе</h2>
+      <p class="small">169 типов рук. По диагонали — пары, выше — одномастные, ниже — разномастные. T — десятка.</p>
+      <ul class="hand-legend" id="preflop-legend">
+        <li class="pair">AA · пара</li><li class="suited">AKs · одна масть</li><li class="offsuit">AKo · разные масти</li>
+      </ul>
+      <p class="small" id="preflop-current" aria-live="polite">Ваша рука: —</p>
+      <table id="preflop-table" class="preflop-table" aria-labelledby="preflop-title" aria-describedby="preflop-legend"></table>
+    </section>
+
+    <section class="panel" id="hand-rankings" aria-labelledby="rankings-title">
+      <h2 id="rankings-title">Комбинации покера</h2>
+      <p class="small">От сильнейшей к слабейшей. В холдеме учитываются лучшие пять карт из доступных.</p>
+      <ol id="ranking-list" class="ranking-list"></ol>
+    </section>
+  </div>
+
+  <footer class="footer"><details id="installPanel">
+    <summary>Установка и работа без сети</summary>
+    <p>На iPhone в Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».</p>
+    <button class="button" id="installApp" hidden>Установить приложение</button>
+    <p id="installStatus" role="status"></p><p id="offlineStatus" role="status"></p>
+  </details></footer>
 </main>
 <script>
 'use strict';
@@ -303,26 +384,19 @@ const PokerCore = (() => {
 (function(){
   const C=PokerCore,$=id=>document.getElementById(id);
   const stages=['Префлоп','Флоп','Тёрн','Ривер'],boardSizes=[0,3,4,5];
-  // Keep the old storage key so upgrading does not erase saved v0.3 hands.
-  const STORE='poker-masel-history-v03';
-  let cards=Array(7).fill(null),villain=[null,null],stage=1,opponents=1;
-  const newRange=()=>({mode:'random',custom:new Set(C.PRESETS.balanced)});
-  let playerRanges=Array.from({length:9},newRange),activeOpponent=0,selected=null;
-  const activeCfg=()=>playerRanges[activeOpponent];
-  const playerRange=i=>playerRanges[i].mode==='custom'?playerRanges[i].custom:C.PRESETS[playerRanges[i].mode];
-  const rangeSettings=()=>Array.from({length:opponents},(_,i)=>playerRange(i));
-  let running=false,cancelled=false,runNumber=0,lastEquity=null,history=[];
-  let workerThread=null,cancelWorkerNow=null,undoStack=[];
+  const SIMULATION_COUNT=10000;
+  let cards=Array(7).fill(null),villain=[null,null],stage=0,opponents=1,selected=null;
+  let running=false,cancelled=false,runNumber=0,cancelWorkerNow=null;
+  const undoStack=[];
   let snapKey=null,equitySnaps=[]; // per-hand equity observations, no estimates for missing streets
+  const startingHands=new Map();
+  let highlightedHand=null;
+  const handName=category=>category===3?'Тройка':C.NAMES[category];
   const fmt=v=>(100*v).toFixed(1)+'%';
-  const chips=v=>v.toLocaleString('ru-RU',{maximumFractionDigits:2});
-  const signedChips=v=>(v>0?'+':'')+chips(v);
-  const currentKey=()=>JSON.stringify([cards.slice(0,2),villain,opponents,...playerRanges.slice(0,opponents).map(r=>[r.mode,r.mode==='custom'?[...r.custom].sort():null])]);
+  const currentKey=()=>JSON.stringify([cards.slice(0,2),villain,opponents]);
   const setText=(id,value)=>{$(id).textContent=value};
-  const getRange=()=>playerRange(activeOpponent);
   const fixedOpponent=()=>villain.every(x=>x!==null)?villain.slice():null;
   const partialVillain=()=>villain.filter(x=>x!==null).length===1;
-  const needsRange=i=>i>0||!fixedOpponent();
   const getSlot=i=>i<7?cards[i]:villain[i-7];
   const setSlot=(i,c)=>{if(i<7)cards[i]=c;else villain[i-7]=c};
   const usedCards=()=>[...cards.slice(0,2+boardSizes[stage]),...villain].filter(x=>x!==null);
@@ -330,32 +404,23 @@ const PokerCore = (() => {
   const visibleSlots=()=>[0,1,...Array.from({length:boardSizes[stage]},(_,i)=>i+2),7,8];
   function nextEmpty(from){const ids=visibleSlots(),idx=ids.indexOf(from);return [...ids.slice(idx+1),...ids.slice(0,idx)].find(i=>getSlot(i)===null)??from}
   // Undo records the current hand and opponent settings before a user edit.
-  function snapshot(){return {
-    cards:cards.slice(),villain:villain.slice(),stage,opponents,activeOpponent,
-    playerRanges:playerRanges.map(p=>({mode:p.mode,custom:[...p.custom]})),
-    iterations:$('iterations').value,pot:$('pot').value,call:$('call').value,
-    handName:$('handName').value,handNotes:$('handNotes').value
-  }}
   function checkpoint(){
     if(running)return;
-    undoStack.push(snapshot());if(undoStack.length>35)undoStack.shift();
+    undoStack.push({cards:cards.slice(),villain:villain.slice(),stage,opponents});
+    if(undoStack.length>35)undoStack.shift();
     setText('cardStatus','');
   }
   function undo(){
     if(running||!undoStack.length)return;
-    const prev=undoStack.pop();cards=prev.cards.slice();villain=prev.villain.slice();
-    stage=prev.stage;opponents=prev.opponents;activeOpponent=prev.activeOpponent;
-    playerRanges=prev.playerRanges.map(p=>({mode:p.mode,custom:new Set(p.custom)}));
-    $('iterations').value=prev.iterations;$('pot').value=prev.pot;$('call').value=prev.call;
-    $('handName').value=prev.handName;$('handNotes').value=prev.handNotes;
-    closePicker();changed();render();renderRange();updatePot();
+    ({cards,villain,stage,opponents}=undoStack.pop());
+    closePicker();changed();render();
     setText('cardStatus','Последнее изменение раздачи отменено.');
   }
   function closePicker(){selected=null;$('picker').classList.add('hidden')}
-  function changed(){runNumber++;lastEquity=null;resetView();renderTimeline()}
+  function changed(){runNumber++;resetView();renderTimeline()}
   function render(){
     $('stages').replaceChildren(...stages.map((name,i)=>{
-      const b=document.createElement('button');b.textContent=name;b.className=i===stage?'active':'';
+      const b=document.createElement('button');b.textContent=name;b.className=i===stage?'active':'';b.disabled=running;
       b.setAttribute('aria-pressed',i===stage?'true':'false');
       b.onclick=()=>{if(running||stage===i)return;checkpoint();stage=i;for(let j=2+boardSizes[stage];j<7;j++)cards[j]=null;closePicker();changed();render()};return b
     }));
@@ -378,14 +443,16 @@ const PokerCore = (() => {
     $('hole').replaceChildren(makeCard(0),makeCard(1));
     $('board').replaceChildren(...[2,3,4,5,6].map((i,j)=>makeCard(i,j>=boardSizes[stage])));
     $('villain').replaceChildren(makeCard(7),makeCard(8));
-    const known=getKnown(),ready=Boolean(known)&&!partialVillain()&&Array.from({length:opponents},(_,i)=>!needsRange(i)||playerRange(i).size>0).every(Boolean);
-    $('run').disabled=running||!ready;$('save').disabled=running||!ready;
+    const known=getKnown();
+    $('run').disabled=running||!known||partialVillain();
     $('undo').disabled=running||!undoStack.length;
-    $('clear').disabled=running;$('example').disabled=running;$('clearVillain').disabled=running||!villain.some(c=>c!==null);
-    $('rangeMode').disabled=running;$('copyRanges').disabled=running||opponents===1;$('iterations').disabled=running;
-    renderOpponentTabs();
-    $('current').textContent=known?known.length>=5?C.NAMES[C.evaluate(known)[0]]:C.NAMES[C.partialCategory(known)]:'—';
-    updateOuts(known);updateNuts(known);updateRangeMeta();
+    $('clear').disabled=running||!usedCards().length;
+    $('clearVillain').disabled=running||!villain.some(c=>c!==null);
+    const visible=cards.slice(0,2+boardSizes[stage]).filter(card=>card!==null);
+    const rank=visible.length>=5?C.evaluate(visible):null;
+    const combination=rank?.[0]===8&&rank[1]===14?'Роял-флеш':handName(rank?.[0]??C.partialCategory(visible));
+    setText('current',cards[0]===null||cards[1]===null?'—':combination);
+    highlightStartingHand();
     if(!running&&partialVillain())setText('status','Укажите обе карты соперника или сбросьте их.');
   }
   function openPicker(i){
@@ -417,101 +484,72 @@ const PokerCore = (() => {
     const next=document.createElement('button');next.className='button';next.textContent='Пропустить / далее';
     next.onclick=()=>openPicker(nextEmpty(i));foot.append(clear,next);panel.append(foot);render();
   }
-  function renderOpponentTabs(){
-    const tabs=$('opponentTabs');tabs.replaceChildren();
-    for(let i=0;i<opponents;i++){
-      const btn=document.createElement('button');btn.type='button';btn.className='opponent-tab'+(activeOpponent===i?' active':'');
-      btn.textContent='Игрок '+(i+1);btn.title=i===0&&fixedOpponent()?'Карты известны — диапазон не используется':'Диапазон игрока '+(i+1);
-      btn.setAttribute('aria-pressed',activeOpponent===i?'true':'false');btn.disabled=running;
-      btn.onclick=()=>{activeOpponent=i;render();renderRange()};tabs.append(btn)
+  function renderReferences(){
+    const table=$('preflop-table');
+    const headings=table.createTHead().insertRow();
+    const corner=document.createElement('th');
+    headings.append(corner);
+    for(const rank of C.ORDER){
+      const heading=document.createElement('th');
+      heading.scope='col';heading.textContent=rank;headings.append(heading);
     }
-    $('rangeMode').value=activeCfg().mode;
-    setText('rangeSubject','Диапазон игрока '+(activeOpponent+1)+(activeOpponent===0&&fixedOpponent()?' · известная рука':' · неизвестная рука'));
-    $('rangeIgnored').classList.toggle('hidden',!(activeOpponent===0&&fixedOpponent()));
-  }
-  function updateRangeMeta(){
-    const range=getRange();setText('rangePct',C.rangePct(range).toFixed(1)+'% стартовых сочетаний');
-    setText('rangeCount',range.size+' / 169 типов');
-    $('rangeEdit').textContent=$('rangePanel').classList.contains('hidden')?'Показать сетку':'Скрыть сетку';
-    $('rangeClear').disabled=running||activeCfg().mode!=='custom';$('rangeAll').disabled=running||activeCfg().mode!=='custom';
-  }
-  function renderRange(){
-    const range=getRange(),grid=$('rangeGrid');grid.replaceChildren();
-    C.MATRIX.forEach((row,i)=>row.forEach((name,j)=>{
-      const b=document.createElement('button');b.textContent=name;
-      b.className='range-cell '+(i===j?'pair':i<j?'suited':'offsuit')+(range.has(name)?' active':'');
-      b.setAttribute('aria-pressed',range.has(name)?'true':'false');
-      b.title=name+(range.has(name)?' · входит в диапазон':' · вне диапазона');b.disabled=running;
-      b.onclick=()=>{
-        checkpoint();const cfg=activeCfg();if(cfg.mode!=='custom'){cfg.custom=new Set(getRange());cfg.mode='custom';$('rangeMode').value='custom'}
-        else cfg.custom=new Set(cfg.custom);
-        cfg.custom.has(name)?cfg.custom.delete(name):cfg.custom.add(name);
-        changed();render();renderRange();
-      };grid.append(b)
-    }));updateRangeMeta();
-  }
-  function updateOuts(known){
-    const el=$('outs');setText('outsOther','');
-    if(stage!==1&&stage!==2){el.textContent='Ауты доступны на флопе и тёрне.';return}
-    if(!known){el.textContent='Выберите все открытые карты.';return}
-    const o=C.outs(known.slice(0,2),known.slice(2),fixedOpponent());
-    el.textContent=`${o.category.length} из ${o.total} доступных карт (${fmt(o.category.length/o.total)}) повышают категорию вашей комбинации на следующей улице: ${o.category.map(C.label).join('  ')||'нет'}.`;
-    setText('outsOther',o.any.length+' из '+o.total+' карт улучшают силу руки с учётом кикеров (не обязательно дают победу).');
-  }
-  function updateNuts(known){
-    if(!known||stage===0){setText('nuts','На флопе и позже покажем, является ли ваша комбинация текущим натсом.');return}
-    const n=C.nuts(known.slice(0,2),known.slice(2));
-    setText('nuts',n.isNuts?'Текущий натс: среди любых возможных двух карт соперника нет комбинации сильнее вашей.':'Не натс: '+n.higher+' из '+n.total+' возможных рук соперника сильнее вашей на открытых картах.');
-  }
-  function updatePot(){
-    const potInput=$('pot').value.trim(),callInput=$('call').value.trim();
-    const p=potInput===''?NaN:Number(potInput),c=callInput===''?NaN:Number(callInput);
-    const req=C.requiredEquity(p,c);
-    if(req===null){
-      for(const id of ['potodds','evCall','edge','maxCall'])setText(id,'—');
-      setText('potnote','Укажите корректные неотрицательные суммы банка и колла.');
-      $('evScenarios').textContent='Введите корректные суммы.';return;
+    const body=table.createTBody();
+    for(const [index,hands] of C.MATRIX.entries()){
+      const row=body.insertRow();
+      const heading=document.createElement('th');
+      heading.scope='row';heading.textContent=C.ORDER[index];row.append(heading);
+      for(const hand of hands){
+        const cell=row.insertCell();
+        cell.textContent=hand;
+        cell.className=hand.length===2?'pair':hand.endsWith('s')?'suited':'offsuit';
+        startingHands.set(hand,cell);
+      }
     }
-    setText('potodds',fmt(req));
-    if(lastEquity===null){
-      for(const id of ['evCall','edge','maxCall'])setText(id,'—');
-      setText('potnote','Сравнение появится после расчёта эквити.');
-      $('evScenarios').textContent='Рассчитайте шансы, чтобы увидеть EV для разных ставок.';
-      return;
-    }
-    const ev=C.callEV(p,c,lastEquity),edge=lastEquity-req,max=C.breakEvenCall(p,lastEquity);
-    setText('evCall',signedChips(ev));
-    $('evCall').className=ev>1e-9?'ev-positive':ev< -1e-9?'ev-negative':'ev-neutral';
-    setText('edge',(edge>=0?'+':'')+(100*edge).toFixed(1)+' п.п.');
-    setText('maxCall',max===Infinity?'Не ограничен в модели':chips(max));
-    setText('potnote',ev>1e-9?'При заданных допущениях колл имеет положительное EV относительно фолда.':ev < -1e-9?'При заданных допущениях фолд выгоднее колла по EV.':'По модели колл и фолд имеют примерно одинаковое EV.');
-    renderEVScenarios(p,c,lastEquity);
-  }
-  function renderEVScenarios(p,c,e){
-    const box=$('evScenarios');box.replaceChildren();
-    const head=document.createElement('div');head.className='ev-head';
-    for(const label of ['Колл','Порог','EV колла']){const x=document.createElement('span');x.textContent=label;head.append(x)}box.append(head);
-    const cases=[{label:'¼ банка',v:p*.25},{label:'½ банка',v:p*.5},{label:'1 банк',v:p},{label:'2 банка',v:2*p},{label:'Текущий',v:c,current:true}];
-    // Fixed zero bank: keep only current call row.
-    for(const x of (p===0?cases.slice(-1):cases)){
-      const req=C.requiredEquity(p,x.v),ev=C.callEV(p,x.v,e);
-      const row=document.createElement('div');row.className='ev-row'+(x.current?' current':'');
-      const a=document.createElement('span');a.textContent=x.label+' · '+chips(x.v);
-      const b=document.createElement('span');b.textContent=req===null?'—':fmt(req);
-      const d=document.createElement('span');d.className=ev>1e-9?'ev-positive':ev < -1e-9?'ev-negative':'ev-neutral';d.textContent=ev===null?'—':signedChips(ev);
-      row.append(a,b,d);box.append(row);
+
+    const examples=[
+      ['Роял-флеш','От десятки до туза одной масти.','A♠ K♠ Q♠ J♠ 10♠'],
+      ['Стрит-флеш','Пять подряд одной масти.','9♥ 8♥ 7♥ 6♥ 5♥'],
+      ['Каре','Четыре карты одного ранга.','K♠ K♥ K♦ K♣ 4♣'],
+      ['Фулл-хаус','Тройка и пара.','Q♠ Q♥ Q♦ 8♣ 8♠'],
+      ['Флеш','Пять карт одной масти.','A♦ J♦ 8♦ 5♦ 2♦'],
+      ['Стрит','Пять подряд. Туз может быть младшим в A–2–3–4–5.','8♠ 7♦ 6♣ 5♥ 4♠'],
+      ['Тройка','Три карты одного ранга.','7♠ 7♥ 7♦ K♣ 3♠'],
+      ['Две пары','Две карты одного ранга и две другого.','J♠ J♥ 5♦ 5♣ 2♠'],
+      ['Пара','Две карты одного ранга.','9♠ 9♦ A♣ 6♥ 3♠'],
+      ['Старшая карта','Если других комбинаций нет, сравниваются старшие карты.','A♠ J♥ 8♦ 5♣ 2♠'],
+    ];
+    const rankings=$('ranking-list');
+    for(const [name,description,sample] of examples){
+      const row=document.createElement('li');
+      const title=document.createElement('strong');title.textContent=name;
+      const explanation=document.createElement('p');explanation.textContent=description;
+      const hand=document.createElement('div');hand.className='rank-example';
+      for(const label of sample.split(' ')){
+        const card=document.createElement('span');
+        card.textContent=label;
+        card.classList.toggle('red',/[♥♦]/.test(label));
+        hand.append(card);
+      }
+      row.append(title,explanation,hand);rankings.append(row);
     }
   }
-  function saveEquitySnapshot(opts,equity,exact,ci){
+  function highlightStartingHand(){
+    const hand=cards[0]===null||cards[1]===null?null:C.cardClass(cards[0],cards[1]);
+    if(hand===highlightedHand)return;
+    startingHands.get(highlightedHand)?.removeAttribute('aria-current');
+    highlightedHand=hand;
+    startingHands.get(hand)?.setAttribute('aria-current','true');
+    setText('preflop-current','Ваша рука: '+(hand??'—'));
+  }
+  function saveEquitySnapshot(board,equity){
     const key=currentKey();if(snapKey!==key){snapKey=key;equitySnaps=[]}
     equitySnaps=equitySnaps.filter(x=>x.stage!==stage);
-    equitySnaps.push({stage,board:opts.board.slice(),equity,exact,ci});
+    equitySnaps.push({stage,board:board.slice(),equity});
     renderTimeline();
   }
   function renderTimeline(){
-    const plot=$('trailPlot'),values=$('trailValues');if(!plot||!values)return;
-    const known=getKnown(),key=currentKey();
-    const existing=known&&key===snapKey?equitySnaps.filter(item=>item.stage<=stage&&item.board.every((c,i)=>c===known[i+2])):[];
+    const plot=$('trailPlot'),values=$('trailValues');
+    const existing=currentKey()===snapKey?equitySnaps.filter(item=>item.stage<=stage&&item.board.every((c,i)=>c===cards[i+2])):[];
     const valuesByStage=stages.map((_,i)=>existing.find(x=>x.stage===i)||null);
     values.replaceChildren();
     for(let i=0;i<4;i++){
@@ -519,7 +557,7 @@ const PokerCore = (() => {
       const a=document.createElement('span');a.textContent=stages[i];const b=document.createElement('b');b.textContent=item?fmt(item.equity):'—';
       card.append(a,b);values.append(card);
     }
-    setText('trailMeta',existing.length?`Рассчитано этапов: ${existing.length} из 4 · точки показывают эквити против текущих оппонентов.`:'Рассчитайте шансы по мере открытия карт, чтобы заполнить график.');
+    setText('trailMeta',existing.length?`Рассчитано этапов: ${existing.length} из 4.`:'Рассчитайте шансы на разных этапах раздачи.');
     const W=620,H=220,L=42,R=14,T=16,B=34;
     const x=i=>L+(W-L-R)*i/3,y=v=>T+(H-T-B)*(1-v);
     const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('role','img');svg.setAttribute('aria-label','Эквити в процентах по четырём этапам Texas Hold’em');
@@ -541,20 +579,28 @@ const PokerCore = (() => {
   function resetView(){
     for(const k of ['win','tie','lose','equity'])setText(k,'—');
     for(const k of ['winbar','tiebar','losebar'])$(k).style.width='0%';
-    setText('handdist','Появится после расчёта.');setText('threats','Появятся после расчёта.');
-    setText('modeLabel','—');setText('confidence','—');setText('status','Выберите карты и запустите расчёт.');
-    setText('nextMeta','Рассчитайте шансы, чтобы увидеть влияние каждой возможной следующей карты.');
-    $('nextMap').replaceChildren();updatePot();
+    setText('handdist','Появится после расчёта.');
+    setText('modeLabel','—');setText('status','Выберите карты и запустите расчёт.');
+    $('nextSection').classList.add('hidden');
   }
-  function showRows(id,items,total){
-    const box=$(id);box.replaceChildren();
-    for(const [name,n] of items){if(!n)continue;const row=document.createElement('div');row.className='detail';
-      const a=document.createElement('span'),b=document.createElement('b');a.textContent=name;b.textContent=fmt(n/total);row.append(a,b);box.append(row)}
-    if(!box.children.length)box.textContent='В расчёте такие ситуации не встретились.';
+  function renderDistribution(counts,total){
+    const chart=$('handdist');
+    chart.replaceChildren();
+    for(let category=counts.length-1;category>=0;category--){
+      if(!counts[category])continue;
+      const percent=counts[category]/total;
+      const row=document.createElement('div');row.className='distribution-row';
+      const label=document.createElement('span');label.textContent=handName(category);
+      const value=document.createElement('strong');value.textContent=fmt(percent);
+      const bar=document.createElement('span');bar.className='distribution-bar';bar.setAttribute('aria-hidden','true');
+      const fill=document.createElement('span');fill.style.width=fmt(percent);
+      bar.append(fill);row.append(label,value,bar);chart.append(row);
+    }
   }
   function renderNext(nextStats,exact,opts,mean){
     const box=$('nextMap');box.replaceChildren();
-    if(stage!==1&&stage!==2){setText('nextMeta','Следующая карта доступна только на флопе и тёрне.');return}
+    if(stage!==1&&stage!==2)return;
+    $('nextSection').classList.remove('hidden');
     const excluded=new Set([...opts.hero,...opts.board,...(opts.fixedOpponent||[])]);
     const samples=nextStats.filter(x=>x&&x.total).map(x=>x.total);
     const low=samples.length?Math.min(...samples):0;
@@ -582,18 +628,15 @@ const PokerCore = (() => {
     box.append(legend);
   }
   function present(res,exact,elapsed,nextStats,opts){
-    const {total,wins,ties,losses,equity,dist,threat,weightTotal}=res;
+    const {total,wins,ties,losses,equity,dist,weightTotal}=res;
     setText('win',fmt(wins/weightTotal));setText('tie',fmt(ties/weightTotal));setText('lose',fmt(losses/weightTotal));setText('equity',fmt(equity/weightTotal));
     $('winbar').style.width=fmt(wins/weightTotal);$('tiebar').style.width=fmt(ties/weightTotal);$('losebar').style.width=fmt(losses/weightTotal);
-    lastEquity=equity/weightTotal;
-    const ci=exact?null:C.equityCI95(res);
-    setText('confidence',exact?'Точный расчёт':ci?`${fmt(ci.low)}–${fmt(ci.high)} (≈95% ДИ; ESS ${Math.round(ci.effectiveSamples)})`:'Недостаточно выборок');
-    updatePot();saveEquitySnapshot(opts,lastEquity,exact,ci);
-    showRows('handdist',C.NAMES.map((n,i)=>[n,dist[i]]).reverse(),weightTotal);
-    showRows('threats',C.NAMES.map((n,i)=>[n,threat[i]]).reverse(),weightTotal);
+    const equityShare=equity/weightTotal;
+    saveEquitySnapshot(opts.board,equityShare);
+    renderDistribution(dist,weightTotal);
     setText('modeLabel',exact?'Точный перебор':'Метод Монте-Карло');
-    setText('status',(exact?'Точный перебор: ':'Симуляции: ')+total.toLocaleString('ru-RU')+' исходов за '+elapsed.toFixed(1)+' с.'+(exact?' Без ошибки Монте-Карло.':' Приближённая оценка.'));
-    renderNext(nextStats,exact,opts,lastEquity);
+    setText('status',total.toLocaleString('ru-RU')+' исходов · '+elapsed.toFixed(1)+' с.');
+    renderNext(nextStats,exact,opts,equityShare);
   }
   // Worker executes the unchanged poker mathematics outside the UI thread.
   // The source is embedded in index.html so file:// offline opening still works.
@@ -602,7 +645,7 @@ const PokerCore = (() => {
       let worker,url,settled=false;
       const finish=(kind,value)=>{
         if(settled)return;settled=true;
-        if(worker){worker.terminate();if(workerThread===worker)workerThread=null}
+        if(worker)worker.terminate();
         if(url)URL.revokeObjectURL(url);
         cancelWorkerNow=null;
         kind==='resolve'?resolve(value):reject(value);
@@ -611,7 +654,7 @@ const PokerCore = (() => {
         const source=$('pokerWorkerSource')?.textContent;
         if(!source)throw new Error('Код фонового расчёта не найден');
         url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
-        worker=new Worker(url);workerThread=worker;
+        worker=new Worker(url);
       }catch(err){err.workerUnavailable=true;finish('reject',err);return}
       cancelWorkerNow=()=>finish('resolve',{cancelled:true});
       worker.onmessage=({data})=>{
@@ -648,18 +691,17 @@ const PokerCore = (() => {
   }
   async function run(){
     if(running)return;
-    const known=getKnown(),fixed=fixedOpponent(),ranges=rangeSettings(),range=ranges[0];
+    const known=getKnown(),fixed=fixedOpponent(),range=C.PRESETS.random;
     if(!known){setText('status','Выберите все карты текущего этапа.');return}
     if(partialVillain()){setText('status','Укажите обе карты соперника или сбросьте их.');return}
-    const empty=ranges.findIndex((r,i)=>needsRange(i)&&!r.size);
-    if(empty>=0){setText('status','Выберите хотя бы одну стартовую руку для игрока '+(empty+1)+'.');return}
+    const ranges=Array(opponents).fill(range);
     const opts={hero:known.slice(0,2),board:known.slice(2),opponents,range,ranges,fixedOpponent:fixed};
     const exact=opponents===1&&(opts.board.length>=4||fixed&&opts.board.length>=3);
-    const count=exact?C.exactCount(opts):Number($('iterations').value);
+    const count=exact?C.exactCount(opts):SIMULATION_COUNT;
     const id=++runNumber;running=true;cancelled=false;
     closePicker();setText('status','Подготовка фонового расчёта…');
     $('progress').classList.remove('hidden');$('cancel').classList.remove('hidden');$('progressbar').style.width='0%';
-    render();renderRange();
+    render();
     try{
       let result;
       try{result=await runInWorker(opts,exact,count)}
@@ -673,128 +715,15 @@ const PokerCore = (() => {
     }catch(err){if(!cancelled)setText('status','Ошибка: '+err.message)}
     finally{running=false;cancelWorkerNow=null;
       $('progress').classList.add('hidden');$('cancel').classList.add('hidden');
-      render();renderRange();
+      render();
     }
   }
-  const validCard=x=>x===null||Number.isInteger(x)&&x>=0&&x<52;
-  const safeClasses=arr=>Array.isArray(arr)?new Set(arr.filter(x=>typeof x==='string'&&C.ALL_CLASSES.has(x))):new Set();
-  const safeAmount=(x,fallback)=>typeof x==='string'&&x.length<30&&x.trim()!==''&&Number.isFinite(Number(x))&&Number(x)>=0?x:String(fallback);
-  function normalizeHand(item){
-    if(!item||typeof item!=='object'||!Array.isArray(item.cards)||item.cards.length!==7||!item.cards.every(validCard))return null;
-    const v=Array.isArray(item.villain)?item.villain:[null,null];
-    if(v.length!==2||!v.every(validCard)||(v[0]===null)!==(v[1]===null))return null;
-    const st=item.stage;
-    if(!Number.isInteger(st)||st<0||st>3)return null;
-    const active=item.cards.slice(0,2+boardSizes[st]);
-    if(active.some(c=>c===null))return null;
-    const all=[...active,...v].filter(x=>x!==null);
-    if(new Set(all).size!==all.length)return null;
-    const n=Number(item.opponents);
-    if(!Number.isInteger(n)||n<1||n>9)return null;
-    const oldMode=typeof item.rangeMode==='string'&& (item.rangeMode==='custom'||Object.hasOwn(C.PRESETS,item.rangeMode))?item.rangeMode:'random';
-    const oldCustom=Array.isArray(item.custom)?item.custom:[];
-    const rangeConfigs=Array.from({length:9},(_,i)=>{
-      const raw=Array.isArray(item.playerRanges)?item.playerRanges[i]:null;
-      if(raw&&typeof raw==='object')return {mode:raw.mode==='custom'||Object.hasOwn(C.PRESETS,raw.mode)?raw.mode:'random',custom:[...safeClasses(raw.custom)]};
-      return {mode:oldMode,custom:[...safeClasses(oldCustom)]};
-    });
-    if(rangeConfigs.slice(0,n).some((r,i)=>!(i===0&&v[0]!==null)&&r.mode==='custom'&&!r.custom.length))return null;
-    return {id:typeof item.id==='number'&&Number.isFinite(item.id)?item.id:Date.now()+Math.random(),
-      when:typeof item.when==='string'?item.when.slice(0,60):new Date().toLocaleString('ru-RU'),
-      cards:item.cards.slice(0,2+boardSizes[st]).concat(Array(7-2-boardSizes[st]).fill(null)),villain:v.slice(),
-      stage:st,opponents:n,playerRanges:rangeConfigs,
-      iterations:['2000','10000','50000'].includes(String(item.iterations))?String(item.iterations):'10000',
-      pot:safeAmount(item.pot,100),call:safeAmount(item.call,25),
-      name:typeof item.name==='string'?item.name.trim().slice(0,80):'',notes:typeof item.notes==='string'?item.notes.trim().slice(0,500):''};
-  }
-  function makeHand(){return normalizeHand({id:Date.now()+Math.random(),when:new Date().toLocaleString('ru-RU'),
-    cards:cards.slice(),villain:villain.slice(),stage,opponents,
-    playerRanges:playerRanges.map(p=>({mode:p.mode,custom:[...p.custom]})),
-    iterations:$('iterations').value,pot:$('pot').value,call:$('call').value,
-    name:$('handName').value,notes:$('handNotes').value});}
-  function readHistory(){try{const v=JSON.parse(localStorage.getItem(STORE)||'[]');return Array.isArray(v)?v.slice(0,20).map(normalizeHand).filter(Boolean):[]}catch{return []}}
-  function writeHistory(){try{localStorage.setItem(STORE,JSON.stringify(history));return true}catch{setText('historyStatus','Браузер запретил локальное сохранение.');return false}}
-  function save(){
-    if(running)return;
-    const item=makeHand();if(!item){setText('historyStatus','Заполните карты и выберите непустые диапазоны, затем сохраните раздачу.');return}
-    history.unshift(item);history=history.slice(0,20);
-    if(writeHistory()){setText('historyStatus','Раздача сохранена в этом браузере.');renderHistory()}
-  }
-  function load(item){
-    if(running)return;
-    const data=normalizeHand(item);if(!data){setText('historyStatus','Некорректная раздача.');return}
-    checkpoint();cards=data.cards.slice();villain=data.villain.slice();stage=data.stage;opponents=data.opponents;
-    playerRanges=data.playerRanges.map(r=>({mode:r.mode,custom:new Set(r.custom)}));activeOpponent=Math.min(activeOpponent,opponents-1);
-    $('iterations').value=data.iterations;$('pot').value=data.pot;$('call').value=data.call;
-    $('handName').value=data.name;$('handNotes').value=data.notes;
-    equitySnaps=[];snapKey=null;closePicker();changed();render();renderRange();
-    setText('historyStatus','Раздача загружена. Нажмите «Рассчитать шансы».');
-    window.scrollTo({top:0,behavior:'smooth'});
-  }
-  function renderHistory(){
-    const box=$('history');box.replaceChildren();const search=$('historySearch').value.toLowerCase().trim();
-    const filtered=history.filter(item=>(item.name+' '+item.notes+' '+item.cards.slice(0,2).map(C.label).join(' ')).toLowerCase().includes(search));
-    setText('historyCount',`${filtered.length} из ${history.length} раздач`);
-    if(!filtered.length){box.textContent=history.length?'Нет совпадений.':'Пока нет сохранённых раздач.';return}
-    filtered.forEach(item=>{
-      const row=document.createElement('div');row.className='historyitem';
-      const desc=document.createElement('div'),title=document.createElement('strong');
-      title.textContent=(item.name?item.name+' · ':'')+item.cards.slice(0,2).map(C.label).join(' ')+' · '+stages[item.stage||0];
-      const small=document.createElement('small');small.textContent=item.when+' · '+item.opponents+' соперн.'+(item.villain?.every(c=>c!==null)?' · известный оппонент':'');
-      desc.append(title,small);
-      if(item.notes){const note=document.createElement('small');note.textContent=item.notes;note.className='historynote';desc.append(note)}
-      const actions=document.createElement('div');actions.className='history-actions';
-      const open=document.createElement('button');open.className='button';open.textContent='Открыть';open.onclick=()=>load(item);
-      const del=document.createElement('button');del.className='button';del.textContent='×';del.title='Удалить раздачу';del.setAttribute('aria-label','Удалить раздачу');
-      del.onclick=()=>{history=history.filter(h=>h.id!==item.id);writeHistory();renderHistory()};
-      actions.append(open,del);row.append(desc,actions);box.append(row)
-    });
-  }
-  function exportHistory(){
-    if(running)return;
-    const current=makeHand();
-    const payload={format:'poker-masel',version:1,exportedAt:new Date().toISOString(),history,current};
-    const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
-    const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;
-    a.download='Poker-Masel-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),1000);
-    setText('historyStatus',`Экспортировано ${history.length} сохранённых раздач${current?' и текущая раздача':' '}.`);
-  }
-  async function importHistory(file){
-    if(running||!file)return;
-    if(file.size>1024*1024){setText('historyStatus','Файл слишком большой (максимум 1 МБ).');return}
-    try{
-      const data=JSON.parse(await file.text());
-      if(!data||data.format!=='poker-masel'||data.version!==1||!Array.isArray(data.history)||data.history.length>500)throw new Error('Неверный формат резервной копии');
-      const imported=data.history.map(normalizeHand).filter(Boolean),current=data.current?normalizeHand(data.current):null;
-      const merged=[...imported,...history];const unique=new Set();const next=[];
-      for(const item of merged){
-        const key=JSON.stringify([item.cards,item.villain,item.stage,item.opponents,item.playerRanges,item.name,item.notes]);
-        if(!unique.has(key)){unique.add(key);next.push(item)}
-        if(next.length===20)break;
-      }
-      if(!imported.length&&!current)throw new Error('Не найдено корректных раздач');
-      history=next;writeHistory();renderHistory();
-      if(current){load(current);setText('historyStatus',`Импортировано ${imported.length} раздач; текущая раздача из файла открыта. Всего сохранено ${history.length} (максимум 20).`)}
-      else setText('historyStatus',`Импортировано ${imported.length} раздач. Всего сохранено ${history.length} (максимум 20).`);
-    }catch(e){setText('historyStatus','Импорт не выполнен: '+e.message)}
-  }
-  $('minus').onclick=()=>{if(!running&&opponents>1){checkpoint();opponents--;activeOpponent=Math.min(activeOpponent,opponents-1);changed();render();renderRange()}};
-  $('plus').onclick=()=>{if(!running&&opponents<9){checkpoint();opponents++;changed();render();renderRange()}};
+  $('minus').onclick=()=>{if(!running&&opponents>1){checkpoint();opponents--;changed();render()}};
+  $('plus').onclick=()=>{if(!running&&opponents<9){checkpoint();opponents++;changed();render()}};
   $('clear').onclick=()=>{checkpoint();cards=Array(7).fill(null);villain=[null,null];equitySnaps=[];snapKey=null;closePicker();changed();render()};
   $('clearVillain').onclick=()=>{checkpoint();villain=[null,null];closePicker();changed();render()};
-  $('example').onclick=()=>{checkpoint();cards=['As','Ks','Qs','Js','2d'].map(C.parseCard).concat([null,null]);villain=[null,null];equitySnaps=[];snapKey=null;stage=1;closePicker();changed();render()};
-  $('rangeMode').onchange=e=>{checkpoint();activeCfg().mode=e.target.value;changed();render();renderRange()};
-  $('copyRanges').onclick=()=>{if(running)return;checkpoint();const cfg=activeCfg();for(let i=0;i<opponents;i++)if(i!==activeOpponent)playerRanges[i]={mode:cfg.mode,custom:new Set(cfg.custom)};changed();render();renderRange();setText('status','Диапазон скопирован всем соперникам.')};
-  $('rangeEdit').onclick=()=>{$('rangePanel').classList.toggle('hidden');updateRangeMeta()};
-  $('rangeClear').onclick=()=>{checkpoint();activeCfg().custom=new Set();changed();render();renderRange()};
-  $('rangeAll').onclick=()=>{checkpoint();activeCfg().custom=new Set(C.ALL_CLASSES);changed();render();renderRange()};
-  $('iterations').onchange=changed;$('pot').oninput=updatePot;$('call').oninput=updatePot;
-  $('run').onclick=run;$('cancel').onclick=()=>{cancelled=true;if(cancelWorkerNow)cancelWorkerNow()};$('save').onclick=save;
-  $('exportHistory').onclick=exportHistory;
-  $('importHistory').onclick=()=>$('importFile').click();
-  $('importFile').onchange=async e=>{await importHistory(e.target.files?.[0]);e.target.value=''};
-  $('historySearch').oninput=renderHistory;
+  $('run').onclick=run;
+  $('cancel').onclick=()=>{cancelled=true;if(cancelWorkerNow)cancelWorkerNow()};
   $('undo').onclick=undo;
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape'&&selected!==null){closePicker();render()}
@@ -825,7 +754,7 @@ const PokerCore = (() => {
       .catch(()=>setText('offlineStatus','Не удалось подготовить автономный запуск. Проверьте подключение и перезагрузите страницу.'));
   }else setText('offlineStatus','Автономный запуск недоступен в этом режиме браузера. Для установки откройте HTTPS-ссылку в Safari.');
 
-  history=readHistory();render();renderRange();updatePot();renderHistory();renderTimeline();
+  renderReferences();render();renderTimeline();
 })();
 
 </script>
@@ -1052,4 +981,5 @@ self.onmessage = ({data}) => {
 };
 
 </script>
-</body></html>
+</body>
+</html>

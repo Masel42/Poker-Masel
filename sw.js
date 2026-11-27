@@ -2,7 +2,7 @@
 // Each Pages project owns its cache, even when several share one github.io origin.
 const SCOPE = self.registration.scope;
 const PREFIX = 'poker-masel:' + encodeURIComponent(SCOPE) + ':';
-const CACHE = PREFIX + 'v0.7-pwa.2';
+const CACHE = PREFIX + 'v0.7-pwa.3';
 const ENTRY = new URL('index.html', SCOPE).href;
 const ASSETS = ['index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png']
   .map(path => new URL(path, SCOPE).href);

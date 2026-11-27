@@ -2,26 +2,19 @@
 (function(){
   const C=PokerCore,$=id=>document.getElementById(id);
   const stages=['Префлоп','Флоп','Тёрн','Ривер'],boardSizes=[0,3,4,5];
-  // Keep the old storage key so upgrading does not erase saved v0.3 hands.
-  const STORE='poker-masel-history-v03';
-  let cards=Array(7).fill(null),villain=[null,null],stage=1,opponents=1;
-  const newRange=()=>({mode:'random',custom:new Set(C.PRESETS.balanced)});
-  let playerRanges=Array.from({length:9},newRange),activeOpponent=0,selected=null;
-  const activeCfg=()=>playerRanges[activeOpponent];
-  const playerRange=i=>playerRanges[i].mode==='custom'?playerRanges[i].custom:C.PRESETS[playerRanges[i].mode];
-  const rangeSettings=()=>Array.from({length:opponents},(_,i)=>playerRange(i));
-  let running=false,cancelled=false,runNumber=0,lastEquity=null,history=[];
-  let workerThread=null,cancelWorkerNow=null,undoStack=[];
+  const SIMULATION_COUNT=10000;
+  let cards=Array(7).fill(null),villain=[null,null],stage=0,opponents=1,selected=null;
+  let running=false,cancelled=false,runNumber=0,cancelWorkerNow=null;
+  const undoStack=[];
   let snapKey=null,equitySnaps=[]; // per-hand equity observations, no estimates for missing streets
+  const startingHands=new Map();
+  let highlightedHand=null;
+  const handName=category=>category===3?'Тройка':C.NAMES[category];
   const fmt=v=>(100*v).toFixed(1)+'%';
-  const chips=v=>v.toLocaleString('ru-RU',{maximumFractionDigits:2});
-  const signedChips=v=>(v>0?'+':'')+chips(v);
-  const currentKey=()=>JSON.stringify([cards.slice(0,2),villain,opponents,...playerRanges.slice(0,opponents).map(r=>[r.mode,r.mode==='custom'?[...r.custom].sort():null])]);
+  const currentKey=()=>JSON.stringify([cards.slice(0,2),villain,opponents]);
   const setText=(id,value)=>{$(id).textContent=value};
-  const getRange=()=>playerRange(activeOpponent);
   const fixedOpponent=()=>villain.every(x=>x!==null)?villain.slice():null;
   const partialVillain=()=>villain.filter(x=>x!==null).length===1;
-  const needsRange=i=>i>0||!fixedOpponent();
   const getSlot=i=>i<7?cards[i]:villain[i-7];
   const setSlot=(i,c)=>{if(i<7)cards[i]=c;else villain[i-7]=c};
   const usedCards=()=>[...cards.slice(0,2+boardSizes[stage]),...villain].filter(x=>x!==null);
@@ -29,32 +22,23 @@
   const visibleSlots=()=>[0,1,...Array.from({length:boardSizes[stage]},(_,i)=>i+2),7,8];
   function nextEmpty(from){const ids=visibleSlots(),idx=ids.indexOf(from);return [...ids.slice(idx+1),...ids.slice(0,idx)].find(i=>getSlot(i)===null)??from}
   // Undo records the current hand and opponent settings before a user edit.
-  function snapshot(){return {
-    cards:cards.slice(),villain:villain.slice(),stage,opponents,activeOpponent,
-    playerRanges:playerRanges.map(p=>({mode:p.mode,custom:[...p.custom]})),
-    iterations:$('iterations').value,pot:$('pot').value,call:$('call').value,
-    handName:$('handName').value,handNotes:$('handNotes').value
-  }}
   function checkpoint(){
     if(running)return;
-    undoStack.push(snapshot());if(undoStack.length>35)undoStack.shift();
+    undoStack.push({cards:cards.slice(),villain:villain.slice(),stage,opponents});
+    if(undoStack.length>35)undoStack.shift();
     setText('cardStatus','');
   }
   function undo(){
     if(running||!undoStack.length)return;
-    const prev=undoStack.pop();cards=prev.cards.slice();villain=prev.villain.slice();
-    stage=prev.stage;opponents=prev.opponents;activeOpponent=prev.activeOpponent;
-    playerRanges=prev.playerRanges.map(p=>({mode:p.mode,custom:new Set(p.custom)}));
-    $('iterations').value=prev.iterations;$('pot').value=prev.pot;$('call').value=prev.call;
-    $('handName').value=prev.handName;$('handNotes').value=prev.handNotes;
-    closePicker();changed();render();renderRange();updatePot();
+    ({cards,villain,stage,opponents}=undoStack.pop());
+    closePicker();changed();render();
     setText('cardStatus','Последнее изменение раздачи отменено.');
   }
   function closePicker(){selected=null;$('picker').classList.add('hidden')}
-  function changed(){runNumber++;lastEquity=null;resetView();renderTimeline()}
+  function changed(){runNumber++;resetView();renderTimeline()}
   function render(){
     $('stages').replaceChildren(...stages.map((name,i)=>{
-      const b=document.createElement('button');b.textContent=name;b.className=i===stage?'active':'';
+      const b=document.createElement('button');b.textContent=name;b.className=i===stage?'active':'';b.disabled=running;
       b.setAttribute('aria-pressed',i===stage?'true':'false');
       b.onclick=()=>{if(running||stage===i)return;checkpoint();stage=i;for(let j=2+boardSizes[stage];j<7;j++)cards[j]=null;closePicker();changed();render()};return b
     }));
@@ -77,14 +61,16 @@
     $('hole').replaceChildren(makeCard(0),makeCard(1));
     $('board').replaceChildren(...[2,3,4,5,6].map((i,j)=>makeCard(i,j>=boardSizes[stage])));
     $('villain').replaceChildren(makeCard(7),makeCard(8));
-    const known=getKnown(),ready=Boolean(known)&&!partialVillain()&&Array.from({length:opponents},(_,i)=>!needsRange(i)||playerRange(i).size>0).every(Boolean);
-    $('run').disabled=running||!ready;$('save').disabled=running||!ready;
+    const known=getKnown();
+    $('run').disabled=running||!known||partialVillain();
     $('undo').disabled=running||!undoStack.length;
-    $('clear').disabled=running;$('example').disabled=running;$('clearVillain').disabled=running||!villain.some(c=>c!==null);
-    $('rangeMode').disabled=running;$('copyRanges').disabled=running||opponents===1;$('iterations').disabled=running;
-    renderOpponentTabs();
-    $('current').textContent=known?known.length>=5?C.NAMES[C.evaluate(known)[0]]:C.NAMES[C.partialCategory(known)]:'—';
-    updateOuts(known);updateNuts(known);updateRangeMeta();
+    $('clear').disabled=running||!usedCards().length;
+    $('clearVillain').disabled=running||!villain.some(c=>c!==null);
+    const visible=cards.slice(0,2+boardSizes[stage]).filter(card=>card!==null);
+    const rank=visible.length>=5?C.evaluate(visible):null;
+    const combination=rank?.[0]===8&&rank[1]===14?'Роял-флеш':handName(rank?.[0]??C.partialCategory(visible));
+    setText('current',cards[0]===null||cards[1]===null?'—':combination);
+    highlightStartingHand();
     if(!running&&partialVillain())setText('status','Укажите обе карты соперника или сбросьте их.');
   }
   function openPicker(i){
@@ -116,101 +102,72 @@
     const next=document.createElement('button');next.className='button';next.textContent='Пропустить / далее';
     next.onclick=()=>openPicker(nextEmpty(i));foot.append(clear,next);panel.append(foot);render();
   }
-  function renderOpponentTabs(){
-    const tabs=$('opponentTabs');tabs.replaceChildren();
-    for(let i=0;i<opponents;i++){
-      const btn=document.createElement('button');btn.type='button';btn.className='opponent-tab'+(activeOpponent===i?' active':'');
-      btn.textContent='Игрок '+(i+1);btn.title=i===0&&fixedOpponent()?'Карты известны — диапазон не используется':'Диапазон игрока '+(i+1);
-      btn.setAttribute('aria-pressed',activeOpponent===i?'true':'false');btn.disabled=running;
-      btn.onclick=()=>{activeOpponent=i;render();renderRange()};tabs.append(btn)
+  function renderReferences(){
+    const table=$('preflop-table');
+    const headings=table.createTHead().insertRow();
+    const corner=document.createElement('th');
+    headings.append(corner);
+    for(const rank of C.ORDER){
+      const heading=document.createElement('th');
+      heading.scope='col';heading.textContent=rank;headings.append(heading);
     }
-    $('rangeMode').value=activeCfg().mode;
-    setText('rangeSubject','Диапазон игрока '+(activeOpponent+1)+(activeOpponent===0&&fixedOpponent()?' · известная рука':' · неизвестная рука'));
-    $('rangeIgnored').classList.toggle('hidden',!(activeOpponent===0&&fixedOpponent()));
-  }
-  function updateRangeMeta(){
-    const range=getRange();setText('rangePct',C.rangePct(range).toFixed(1)+'% стартовых сочетаний');
-    setText('rangeCount',range.size+' / 169 типов');
-    $('rangeEdit').textContent=$('rangePanel').classList.contains('hidden')?'Показать сетку':'Скрыть сетку';
-    $('rangeClear').disabled=running||activeCfg().mode!=='custom';$('rangeAll').disabled=running||activeCfg().mode!=='custom';
-  }
-  function renderRange(){
-    const range=getRange(),grid=$('rangeGrid');grid.replaceChildren();
-    C.MATRIX.forEach((row,i)=>row.forEach((name,j)=>{
-      const b=document.createElement('button');b.textContent=name;
-      b.className='range-cell '+(i===j?'pair':i<j?'suited':'offsuit')+(range.has(name)?' active':'');
-      b.setAttribute('aria-pressed',range.has(name)?'true':'false');
-      b.title=name+(range.has(name)?' · входит в диапазон':' · вне диапазона');b.disabled=running;
-      b.onclick=()=>{
-        checkpoint();const cfg=activeCfg();if(cfg.mode!=='custom'){cfg.custom=new Set(getRange());cfg.mode='custom';$('rangeMode').value='custom'}
-        else cfg.custom=new Set(cfg.custom);
-        cfg.custom.has(name)?cfg.custom.delete(name):cfg.custom.add(name);
-        changed();render();renderRange();
-      };grid.append(b)
-    }));updateRangeMeta();
-  }
-  function updateOuts(known){
-    const el=$('outs');setText('outsOther','');
-    if(stage!==1&&stage!==2){el.textContent='Ауты доступны на флопе и тёрне.';return}
-    if(!known){el.textContent='Выберите все открытые карты.';return}
-    const o=C.outs(known.slice(0,2),known.slice(2),fixedOpponent());
-    el.textContent=`${o.category.length} из ${o.total} доступных карт (${fmt(o.category.length/o.total)}) повышают категорию вашей комбинации на следующей улице: ${o.category.map(C.label).join('  ')||'нет'}.`;
-    setText('outsOther',o.any.length+' из '+o.total+' карт улучшают силу руки с учётом кикеров (не обязательно дают победу).');
-  }
-  function updateNuts(known){
-    if(!known||stage===0){setText('nuts','На флопе и позже покажем, является ли ваша комбинация текущим натсом.');return}
-    const n=C.nuts(known.slice(0,2),known.slice(2));
-    setText('nuts',n.isNuts?'Текущий натс: среди любых возможных двух карт соперника нет комбинации сильнее вашей.':'Не натс: '+n.higher+' из '+n.total+' возможных рук соперника сильнее вашей на открытых картах.');
-  }
-  function updatePot(){
-    const potInput=$('pot').value.trim(),callInput=$('call').value.trim();
-    const p=potInput===''?NaN:Number(potInput),c=callInput===''?NaN:Number(callInput);
-    const req=C.requiredEquity(p,c);
-    if(req===null){
-      for(const id of ['potodds','evCall','edge','maxCall'])setText(id,'—');
-      setText('potnote','Укажите корректные неотрицательные суммы банка и колла.');
-      $('evScenarios').textContent='Введите корректные суммы.';return;
+    const body=table.createTBody();
+    for(const [index,hands] of C.MATRIX.entries()){
+      const row=body.insertRow();
+      const heading=document.createElement('th');
+      heading.scope='row';heading.textContent=C.ORDER[index];row.append(heading);
+      for(const hand of hands){
+        const cell=row.insertCell();
+        cell.textContent=hand;
+        cell.className=hand.length===2?'pair':hand.endsWith('s')?'suited':'offsuit';
+        startingHands.set(hand,cell);
+      }
     }
-    setText('potodds',fmt(req));
-    if(lastEquity===null){
-      for(const id of ['evCall','edge','maxCall'])setText(id,'—');
-      setText('potnote','Сравнение появится после расчёта эквити.');
-      $('evScenarios').textContent='Рассчитайте шансы, чтобы увидеть EV для разных ставок.';
-      return;
-    }
-    const ev=C.callEV(p,c,lastEquity),edge=lastEquity-req,max=C.breakEvenCall(p,lastEquity);
-    setText('evCall',signedChips(ev));
-    $('evCall').className=ev>1e-9?'ev-positive':ev< -1e-9?'ev-negative':'ev-neutral';
-    setText('edge',(edge>=0?'+':'')+(100*edge).toFixed(1)+' п.п.');
-    setText('maxCall',max===Infinity?'Не ограничен в модели':chips(max));
-    setText('potnote',ev>1e-9?'При заданных допущениях колл имеет положительное EV относительно фолда.':ev < -1e-9?'При заданных допущениях фолд выгоднее колла по EV.':'По модели колл и фолд имеют примерно одинаковое EV.');
-    renderEVScenarios(p,c,lastEquity);
-  }
-  function renderEVScenarios(p,c,e){
-    const box=$('evScenarios');box.replaceChildren();
-    const head=document.createElement('div');head.className='ev-head';
-    for(const label of ['Колл','Порог','EV колла']){const x=document.createElement('span');x.textContent=label;head.append(x)}box.append(head);
-    const cases=[{label:'¼ банка',v:p*.25},{label:'½ банка',v:p*.5},{label:'1 банк',v:p},{label:'2 банка',v:2*p},{label:'Текущий',v:c,current:true}];
-    // Fixed zero bank: keep only current call row.
-    for(const x of (p===0?cases.slice(-1):cases)){
-      const req=C.requiredEquity(p,x.v),ev=C.callEV(p,x.v,e);
-      const row=document.createElement('div');row.className='ev-row'+(x.current?' current':'');
-      const a=document.createElement('span');a.textContent=x.label+' · '+chips(x.v);
-      const b=document.createElement('span');b.textContent=req===null?'—':fmt(req);
-      const d=document.createElement('span');d.className=ev>1e-9?'ev-positive':ev < -1e-9?'ev-negative':'ev-neutral';d.textContent=ev===null?'—':signedChips(ev);
-      row.append(a,b,d);box.append(row);
+
+    const examples=[
+      ['Роял-флеш','От десятки до туза одной масти.','A♠ K♠ Q♠ J♠ 10♠'],
+      ['Стрит-флеш','Пять подряд одной масти.','9♥ 8♥ 7♥ 6♥ 5♥'],
+      ['Каре','Четыре карты одного ранга.','K♠ K♥ K♦ K♣ 4♣'],
+      ['Фулл-хаус','Тройка и пара.','Q♠ Q♥ Q♦ 8♣ 8♠'],
+      ['Флеш','Пять карт одной масти.','A♦ J♦ 8♦ 5♦ 2♦'],
+      ['Стрит','Пять подряд. Туз может быть младшим в A–2–3–4–5.','8♠ 7♦ 6♣ 5♥ 4♠'],
+      ['Тройка','Три карты одного ранга.','7♠ 7♥ 7♦ K♣ 3♠'],
+      ['Две пары','Две карты одного ранга и две другого.','J♠ J♥ 5♦ 5♣ 2♠'],
+      ['Пара','Две карты одного ранга.','9♠ 9♦ A♣ 6♥ 3♠'],
+      ['Старшая карта','Если других комбинаций нет, сравниваются старшие карты.','A♠ J♥ 8♦ 5♣ 2♠'],
+    ];
+    const rankings=$('ranking-list');
+    for(const [name,description,sample] of examples){
+      const row=document.createElement('li');
+      const title=document.createElement('strong');title.textContent=name;
+      const explanation=document.createElement('p');explanation.textContent=description;
+      const hand=document.createElement('div');hand.className='rank-example';
+      for(const label of sample.split(' ')){
+        const card=document.createElement('span');
+        card.textContent=label;
+        card.classList.toggle('red',/[♥♦]/.test(label));
+        hand.append(card);
+      }
+      row.append(title,explanation,hand);rankings.append(row);
     }
   }
-  function saveEquitySnapshot(opts,equity,exact,ci){
+  function highlightStartingHand(){
+    const hand=cards[0]===null||cards[1]===null?null:C.cardClass(cards[0],cards[1]);
+    if(hand===highlightedHand)return;
+    startingHands.get(highlightedHand)?.removeAttribute('aria-current');
+    highlightedHand=hand;
+    startingHands.get(hand)?.setAttribute('aria-current','true');
+    setText('preflop-current','Ваша рука: '+(hand??'—'));
+  }
+  function saveEquitySnapshot(board,equity){
     const key=currentKey();if(snapKey!==key){snapKey=key;equitySnaps=[]}
     equitySnaps=equitySnaps.filter(x=>x.stage!==stage);
-    equitySnaps.push({stage,board:opts.board.slice(),equity,exact,ci});
+    equitySnaps.push({stage,board:board.slice(),equity});
     renderTimeline();
   }
   function renderTimeline(){
-    const plot=$('trailPlot'),values=$('trailValues');if(!plot||!values)return;
-    const known=getKnown(),key=currentKey();
-    const existing=known&&key===snapKey?equitySnaps.filter(item=>item.stage<=stage&&item.board.every((c,i)=>c===known[i+2])):[];
+    const plot=$('trailPlot'),values=$('trailValues');
+    const existing=currentKey()===snapKey?equitySnaps.filter(item=>item.stage<=stage&&item.board.every((c,i)=>c===cards[i+2])):[];
     const valuesByStage=stages.map((_,i)=>existing.find(x=>x.stage===i)||null);
     values.replaceChildren();
     for(let i=0;i<4;i++){
@@ -218,7 +175,7 @@
       const a=document.createElement('span');a.textContent=stages[i];const b=document.createElement('b');b.textContent=item?fmt(item.equity):'—';
       card.append(a,b);values.append(card);
     }
-    setText('trailMeta',existing.length?`Рассчитано этапов: ${existing.length} из 4 · точки показывают эквити против текущих оппонентов.`:'Рассчитайте шансы по мере открытия карт, чтобы заполнить график.');
+    setText('trailMeta',existing.length?`Рассчитано этапов: ${existing.length} из 4.`:'Рассчитайте шансы на разных этапах раздачи.');
     const W=620,H=220,L=42,R=14,T=16,B=34;
     const x=i=>L+(W-L-R)*i/3,y=v=>T+(H-T-B)*(1-v);
     const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('role','img');svg.setAttribute('aria-label','Эквити в процентах по четырём этапам Texas Hold’em');
@@ -240,20 +197,28 @@
   function resetView(){
     for(const k of ['win','tie','lose','equity'])setText(k,'—');
     for(const k of ['winbar','tiebar','losebar'])$(k).style.width='0%';
-    setText('handdist','Появится после расчёта.');setText('threats','Появятся после расчёта.');
-    setText('modeLabel','—');setText('confidence','—');setText('status','Выберите карты и запустите расчёт.');
-    setText('nextMeta','Рассчитайте шансы, чтобы увидеть влияние каждой возможной следующей карты.');
-    $('nextMap').replaceChildren();updatePot();
+    setText('handdist','Появится после расчёта.');
+    setText('modeLabel','—');setText('status','Выберите карты и запустите расчёт.');
+    $('nextSection').classList.add('hidden');
   }
-  function showRows(id,items,total){
-    const box=$(id);box.replaceChildren();
-    for(const [name,n] of items){if(!n)continue;const row=document.createElement('div');row.className='detail';
-      const a=document.createElement('span'),b=document.createElement('b');a.textContent=name;b.textContent=fmt(n/total);row.append(a,b);box.append(row)}
-    if(!box.children.length)box.textContent='В расчёте такие ситуации не встретились.';
+  function renderDistribution(counts,total){
+    const chart=$('handdist');
+    chart.replaceChildren();
+    for(let category=counts.length-1;category>=0;category--){
+      if(!counts[category])continue;
+      const percent=counts[category]/total;
+      const row=document.createElement('div');row.className='distribution-row';
+      const label=document.createElement('span');label.textContent=handName(category);
+      const value=document.createElement('strong');value.textContent=fmt(percent);
+      const bar=document.createElement('span');bar.className='distribution-bar';bar.setAttribute('aria-hidden','true');
+      const fill=document.createElement('span');fill.style.width=fmt(percent);
+      bar.append(fill);row.append(label,value,bar);chart.append(row);
+    }
   }
   function renderNext(nextStats,exact,opts,mean){
     const box=$('nextMap');box.replaceChildren();
-    if(stage!==1&&stage!==2){setText('nextMeta','Следующая карта доступна только на флопе и тёрне.');return}
+    if(stage!==1&&stage!==2)return;
+    $('nextSection').classList.remove('hidden');
     const excluded=new Set([...opts.hero,...opts.board,...(opts.fixedOpponent||[])]);
     const samples=nextStats.filter(x=>x&&x.total).map(x=>x.total);
     const low=samples.length?Math.min(...samples):0;
@@ -281,18 +246,15 @@
     box.append(legend);
   }
   function present(res,exact,elapsed,nextStats,opts){
-    const {total,wins,ties,losses,equity,dist,threat,weightTotal}=res;
+    const {total,wins,ties,losses,equity,dist,weightTotal}=res;
     setText('win',fmt(wins/weightTotal));setText('tie',fmt(ties/weightTotal));setText('lose',fmt(losses/weightTotal));setText('equity',fmt(equity/weightTotal));
     $('winbar').style.width=fmt(wins/weightTotal);$('tiebar').style.width=fmt(ties/weightTotal);$('losebar').style.width=fmt(losses/weightTotal);
-    lastEquity=equity/weightTotal;
-    const ci=exact?null:C.equityCI95(res);
-    setText('confidence',exact?'Точный расчёт':ci?`${fmt(ci.low)}–${fmt(ci.high)} (≈95% ДИ; ESS ${Math.round(ci.effectiveSamples)})`:'Недостаточно выборок');
-    updatePot();saveEquitySnapshot(opts,lastEquity,exact,ci);
-    showRows('handdist',C.NAMES.map((n,i)=>[n,dist[i]]).reverse(),weightTotal);
-    showRows('threats',C.NAMES.map((n,i)=>[n,threat[i]]).reverse(),weightTotal);
+    const equityShare=equity/weightTotal;
+    saveEquitySnapshot(opts.board,equityShare);
+    renderDistribution(dist,weightTotal);
     setText('modeLabel',exact?'Точный перебор':'Метод Монте-Карло');
-    setText('status',(exact?'Точный перебор: ':'Симуляции: ')+total.toLocaleString('ru-RU')+' исходов за '+elapsed.toFixed(1)+' с.'+(exact?' Без ошибки Монте-Карло.':' Приближённая оценка.'));
-    renderNext(nextStats,exact,opts,lastEquity);
+    setText('status',total.toLocaleString('ru-RU')+' исходов · '+elapsed.toFixed(1)+' с.');
+    renderNext(nextStats,exact,opts,equityShare);
   }
   // Worker executes the unchanged poker mathematics outside the UI thread.
   // The source is embedded in index.html so file:// offline opening still works.
@@ -301,7 +263,7 @@
       let worker,url,settled=false;
       const finish=(kind,value)=>{
         if(settled)return;settled=true;
-        if(worker){worker.terminate();if(workerThread===worker)workerThread=null}
+        if(worker)worker.terminate();
         if(url)URL.revokeObjectURL(url);
         cancelWorkerNow=null;
         kind==='resolve'?resolve(value):reject(value);
@@ -310,7 +272,7 @@
         const source=$('pokerWorkerSource')?.textContent;
         if(!source)throw new Error('Код фонового расчёта не найден');
         url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
-        worker=new Worker(url);workerThread=worker;
+        worker=new Worker(url);
       }catch(err){err.workerUnavailable=true;finish('reject',err);return}
       cancelWorkerNow=()=>finish('resolve',{cancelled:true});
       worker.onmessage=({data})=>{
@@ -347,18 +309,17 @@
   }
   async function run(){
     if(running)return;
-    const known=getKnown(),fixed=fixedOpponent(),ranges=rangeSettings(),range=ranges[0];
+    const known=getKnown(),fixed=fixedOpponent(),range=C.PRESETS.random;
     if(!known){setText('status','Выберите все карты текущего этапа.');return}
     if(partialVillain()){setText('status','Укажите обе карты соперника или сбросьте их.');return}
-    const empty=ranges.findIndex((r,i)=>needsRange(i)&&!r.size);
-    if(empty>=0){setText('status','Выберите хотя бы одну стартовую руку для игрока '+(empty+1)+'.');return}
+    const ranges=Array(opponents).fill(range);
     const opts={hero:known.slice(0,2),board:known.slice(2),opponents,range,ranges,fixedOpponent:fixed};
     const exact=opponents===1&&(opts.board.length>=4||fixed&&opts.board.length>=3);
-    const count=exact?C.exactCount(opts):Number($('iterations').value);
+    const count=exact?C.exactCount(opts):SIMULATION_COUNT;
     const id=++runNumber;running=true;cancelled=false;
     closePicker();setText('status','Подготовка фонового расчёта…');
     $('progress').classList.remove('hidden');$('cancel').classList.remove('hidden');$('progressbar').style.width='0%';
-    render();renderRange();
+    render();
     try{
       let result;
       try{result=await runInWorker(opts,exact,count)}
@@ -372,128 +333,15 @@
     }catch(err){if(!cancelled)setText('status','Ошибка: '+err.message)}
     finally{running=false;cancelWorkerNow=null;
       $('progress').classList.add('hidden');$('cancel').classList.add('hidden');
-      render();renderRange();
+      render();
     }
   }
-  const validCard=x=>x===null||Number.isInteger(x)&&x>=0&&x<52;
-  const safeClasses=arr=>Array.isArray(arr)?new Set(arr.filter(x=>typeof x==='string'&&C.ALL_CLASSES.has(x))):new Set();
-  const safeAmount=(x,fallback)=>typeof x==='string'&&x.length<30&&x.trim()!==''&&Number.isFinite(Number(x))&&Number(x)>=0?x:String(fallback);
-  function normalizeHand(item){
-    if(!item||typeof item!=='object'||!Array.isArray(item.cards)||item.cards.length!==7||!item.cards.every(validCard))return null;
-    const v=Array.isArray(item.villain)?item.villain:[null,null];
-    if(v.length!==2||!v.every(validCard)||(v[0]===null)!==(v[1]===null))return null;
-    const st=item.stage;
-    if(!Number.isInteger(st)||st<0||st>3)return null;
-    const active=item.cards.slice(0,2+boardSizes[st]);
-    if(active.some(c=>c===null))return null;
-    const all=[...active,...v].filter(x=>x!==null);
-    if(new Set(all).size!==all.length)return null;
-    const n=Number(item.opponents);
-    if(!Number.isInteger(n)||n<1||n>9)return null;
-    const oldMode=typeof item.rangeMode==='string'&& (item.rangeMode==='custom'||Object.hasOwn(C.PRESETS,item.rangeMode))?item.rangeMode:'random';
-    const oldCustom=Array.isArray(item.custom)?item.custom:[];
-    const rangeConfigs=Array.from({length:9},(_,i)=>{
-      const raw=Array.isArray(item.playerRanges)?item.playerRanges[i]:null;
-      if(raw&&typeof raw==='object')return {mode:raw.mode==='custom'||Object.hasOwn(C.PRESETS,raw.mode)?raw.mode:'random',custom:[...safeClasses(raw.custom)]};
-      return {mode:oldMode,custom:[...safeClasses(oldCustom)]};
-    });
-    if(rangeConfigs.slice(0,n).some((r,i)=>!(i===0&&v[0]!==null)&&r.mode==='custom'&&!r.custom.length))return null;
-    return {id:typeof item.id==='number'&&Number.isFinite(item.id)?item.id:Date.now()+Math.random(),
-      when:typeof item.when==='string'?item.when.slice(0,60):new Date().toLocaleString('ru-RU'),
-      cards:item.cards.slice(0,2+boardSizes[st]).concat(Array(7-2-boardSizes[st]).fill(null)),villain:v.slice(),
-      stage:st,opponents:n,playerRanges:rangeConfigs,
-      iterations:['2000','10000','50000'].includes(String(item.iterations))?String(item.iterations):'10000',
-      pot:safeAmount(item.pot,100),call:safeAmount(item.call,25),
-      name:typeof item.name==='string'?item.name.trim().slice(0,80):'',notes:typeof item.notes==='string'?item.notes.trim().slice(0,500):''};
-  }
-  function makeHand(){return normalizeHand({id:Date.now()+Math.random(),when:new Date().toLocaleString('ru-RU'),
-    cards:cards.slice(),villain:villain.slice(),stage,opponents,
-    playerRanges:playerRanges.map(p=>({mode:p.mode,custom:[...p.custom]})),
-    iterations:$('iterations').value,pot:$('pot').value,call:$('call').value,
-    name:$('handName').value,notes:$('handNotes').value});}
-  function readHistory(){try{const v=JSON.parse(localStorage.getItem(STORE)||'[]');return Array.isArray(v)?v.slice(0,20).map(normalizeHand).filter(Boolean):[]}catch{return []}}
-  function writeHistory(){try{localStorage.setItem(STORE,JSON.stringify(history));return true}catch{setText('historyStatus','Браузер запретил локальное сохранение.');return false}}
-  function save(){
-    if(running)return;
-    const item=makeHand();if(!item){setText('historyStatus','Заполните карты и выберите непустые диапазоны, затем сохраните раздачу.');return}
-    history.unshift(item);history=history.slice(0,20);
-    if(writeHistory()){setText('historyStatus','Раздача сохранена в этом браузере.');renderHistory()}
-  }
-  function load(item){
-    if(running)return;
-    const data=normalizeHand(item);if(!data){setText('historyStatus','Некорректная раздача.');return}
-    checkpoint();cards=data.cards.slice();villain=data.villain.slice();stage=data.stage;opponents=data.opponents;
-    playerRanges=data.playerRanges.map(r=>({mode:r.mode,custom:new Set(r.custom)}));activeOpponent=Math.min(activeOpponent,opponents-1);
-    $('iterations').value=data.iterations;$('pot').value=data.pot;$('call').value=data.call;
-    $('handName').value=data.name;$('handNotes').value=data.notes;
-    equitySnaps=[];snapKey=null;closePicker();changed();render();renderRange();
-    setText('historyStatus','Раздача загружена. Нажмите «Рассчитать шансы».');
-    window.scrollTo({top:0,behavior:'smooth'});
-  }
-  function renderHistory(){
-    const box=$('history');box.replaceChildren();const search=$('historySearch').value.toLowerCase().trim();
-    const filtered=history.filter(item=>(item.name+' '+item.notes+' '+item.cards.slice(0,2).map(C.label).join(' ')).toLowerCase().includes(search));
-    setText('historyCount',`${filtered.length} из ${history.length} раздач`);
-    if(!filtered.length){box.textContent=history.length?'Нет совпадений.':'Пока нет сохранённых раздач.';return}
-    filtered.forEach(item=>{
-      const row=document.createElement('div');row.className='historyitem';
-      const desc=document.createElement('div'),title=document.createElement('strong');
-      title.textContent=(item.name?item.name+' · ':'')+item.cards.slice(0,2).map(C.label).join(' ')+' · '+stages[item.stage||0];
-      const small=document.createElement('small');small.textContent=item.when+' · '+item.opponents+' соперн.'+(item.villain?.every(c=>c!==null)?' · известный оппонент':'');
-      desc.append(title,small);
-      if(item.notes){const note=document.createElement('small');note.textContent=item.notes;note.className='historynote';desc.append(note)}
-      const actions=document.createElement('div');actions.className='history-actions';
-      const open=document.createElement('button');open.className='button';open.textContent='Открыть';open.onclick=()=>load(item);
-      const del=document.createElement('button');del.className='button';del.textContent='×';del.title='Удалить раздачу';del.setAttribute('aria-label','Удалить раздачу');
-      del.onclick=()=>{history=history.filter(h=>h.id!==item.id);writeHistory();renderHistory()};
-      actions.append(open,del);row.append(desc,actions);box.append(row)
-    });
-  }
-  function exportHistory(){
-    if(running)return;
-    const current=makeHand();
-    const payload={format:'poker-masel',version:1,exportedAt:new Date().toISOString(),history,current};
-    const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
-    const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;
-    a.download='Poker-Masel-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),1000);
-    setText('historyStatus',`Экспортировано ${history.length} сохранённых раздач${current?' и текущая раздача':' '}.`);
-  }
-  async function importHistory(file){
-    if(running||!file)return;
-    if(file.size>1024*1024){setText('historyStatus','Файл слишком большой (максимум 1 МБ).');return}
-    try{
-      const data=JSON.parse(await file.text());
-      if(!data||data.format!=='poker-masel'||data.version!==1||!Array.isArray(data.history)||data.history.length>500)throw new Error('Неверный формат резервной копии');
-      const imported=data.history.map(normalizeHand).filter(Boolean),current=data.current?normalizeHand(data.current):null;
-      const merged=[...imported,...history];const unique=new Set();const next=[];
-      for(const item of merged){
-        const key=JSON.stringify([item.cards,item.villain,item.stage,item.opponents,item.playerRanges,item.name,item.notes]);
-        if(!unique.has(key)){unique.add(key);next.push(item)}
-        if(next.length===20)break;
-      }
-      if(!imported.length&&!current)throw new Error('Не найдено корректных раздач');
-      history=next;writeHistory();renderHistory();
-      if(current){load(current);setText('historyStatus',`Импортировано ${imported.length} раздач; текущая раздача из файла открыта. Всего сохранено ${history.length} (максимум 20).`)}
-      else setText('historyStatus',`Импортировано ${imported.length} раздач. Всего сохранено ${history.length} (максимум 20).`);
-    }catch(e){setText('historyStatus','Импорт не выполнен: '+e.message)}
-  }
-  $('minus').onclick=()=>{if(!running&&opponents>1){checkpoint();opponents--;activeOpponent=Math.min(activeOpponent,opponents-1);changed();render();renderRange()}};
-  $('plus').onclick=()=>{if(!running&&opponents<9){checkpoint();opponents++;changed();render();renderRange()}};
+  $('minus').onclick=()=>{if(!running&&opponents>1){checkpoint();opponents--;changed();render()}};
+  $('plus').onclick=()=>{if(!running&&opponents<9){checkpoint();opponents++;changed();render()}};
   $('clear').onclick=()=>{checkpoint();cards=Array(7).fill(null);villain=[null,null];equitySnaps=[];snapKey=null;closePicker();changed();render()};
   $('clearVillain').onclick=()=>{checkpoint();villain=[null,null];closePicker();changed();render()};
-  $('example').onclick=()=>{checkpoint();cards=['As','Ks','Qs','Js','2d'].map(C.parseCard).concat([null,null]);villain=[null,null];equitySnaps=[];snapKey=null;stage=1;closePicker();changed();render()};
-  $('rangeMode').onchange=e=>{checkpoint();activeCfg().mode=e.target.value;changed();render();renderRange()};
-  $('copyRanges').onclick=()=>{if(running)return;checkpoint();const cfg=activeCfg();for(let i=0;i<opponents;i++)if(i!==activeOpponent)playerRanges[i]={mode:cfg.mode,custom:new Set(cfg.custom)};changed();render();renderRange();setText('status','Диапазон скопирован всем соперникам.')};
-  $('rangeEdit').onclick=()=>{$('rangePanel').classList.toggle('hidden');updateRangeMeta()};
-  $('rangeClear').onclick=()=>{checkpoint();activeCfg().custom=new Set();changed();render();renderRange()};
-  $('rangeAll').onclick=()=>{checkpoint();activeCfg().custom=new Set(C.ALL_CLASSES);changed();render();renderRange()};
-  $('iterations').onchange=changed;$('pot').oninput=updatePot;$('call').oninput=updatePot;
-  $('run').onclick=run;$('cancel').onclick=()=>{cancelled=true;if(cancelWorkerNow)cancelWorkerNow()};$('save').onclick=save;
-  $('exportHistory').onclick=exportHistory;
-  $('importHistory').onclick=()=>$('importFile').click();
-  $('importFile').onchange=async e=>{await importHistory(e.target.files?.[0]);e.target.value=''};
-  $('historySearch').oninput=renderHistory;
+  $('run').onclick=run;
+  $('cancel').onclick=()=>{cancelled=true;if(cancelWorkerNow)cancelWorkerNow()};
   $('undo').onclick=undo;
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape'&&selected!==null){closePicker();render()}
@@ -524,5 +372,5 @@
       .catch(()=>setText('offlineStatus','Не удалось подготовить автономный запуск. Проверьте подключение и перезагрузите страницу.'));
   }else setText('offlineStatus','Автономный запуск недоступен в этом режиме браузера. Для установки откройте HTTPS-ссылку в Safari.');
 
-  history=readHistory();render();renderRange();updatePot();renderHistory();renderTimeline();
+  renderReferences();render();renderTimeline();
 })();
