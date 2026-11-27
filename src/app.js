@@ -38,7 +38,7 @@
   function checkpoint(){
     if(running)return;
     undoStack.push(snapshot());if(undoStack.length>35)undoStack.shift();
-    $('undo').disabled=false;
+    setText('cardStatus','');
   }
   function undo(){
     if(running||!undoStack.length)return;
@@ -48,8 +48,7 @@
     $('iterations').value=prev.iterations;$('pot').value=prev.pot;$('call').value=prev.call;
     $('handName').value=prev.handName;$('handNotes').value=prev.handNotes;
     closePicker();changed();render();renderRange();updatePot();
-    $('undo').disabled=!undoStack.length;
-    setText('quickStatus','Последнее изменение раздачи отменено.');
+    setText('cardStatus','Последнее изменение раздачи отменено.');
   }
   function closePicker(){selected=null;$('picker').classList.add('hidden')}
   function changed(){runNumber++;lastEquity=null;resetView();renderTimeline()}
@@ -69,13 +68,18 @@
       const number=i<2?i+1:i<7?i-1:i-6;
       b.setAttribute('aria-label',hidden?'Ещё не открыта':type+number+': '+(c===null?'выбрать':C.label(c)));
       b.innerHTML=hidden?'✦':c===null?'+':C.label(c).replace(/([♠♥♦♣])/,'<small>$1</small>');
-      b.onclick=()=>openPicker(i);return b;
+      b.onclick=()=>{
+        openPicker(i);
+        $('picker').scrollIntoView({block:'nearest'});
+      };
+      return b;
     }
     $('hole').replaceChildren(makeCard(0),makeCard(1));
     $('board').replaceChildren(...[2,3,4,5,6].map((i,j)=>makeCard(i,j>=boardSizes[stage])));
     $('villain').replaceChildren(makeCard(7),makeCard(8));
     const known=getKnown(),ready=Boolean(known)&&!partialVillain()&&Array.from({length:opponents},(_,i)=>!needsRange(i)||playerRange(i).size>0).every(Boolean);
     $('run').disabled=running||!ready;$('save').disabled=running||!ready;
+    $('undo').disabled=running||!undoStack.length;
     $('clear').disabled=running;$('example').disabled=running;$('clearVillain').disabled=running||!villain.some(c=>c!==null);
     $('rangeMode').disabled=running;$('copyRanges').disabled=running||opponents===1;$('iterations').disabled=running;
     renderOpponentTabs();
@@ -371,34 +375,6 @@
       render();renderRange();
     }
   }
-  function applyQuick(){
-    if(running)return;
-    const raw=$('quickCards').value.trim();
-    try{
-      if(!raw)throw new Error('Введите карты, например As Kh | Qd Jh 2c');
-      const sections=raw.split('|').map(x=>x.trim().split(/[\s,;]+/).filter(Boolean));
-      if(sections.length>3)throw new Error('Используйте не более двух разделителей |');
-      let hand,board,foe=[];
-      if(sections.length===1){
-        const all=sections[0];hand=all.slice(0,2);board=all.slice(2);
-      }else{
-        hand=sections[0];board=sections[1];foe=sections[2]||[];
-      }
-      if(hand.length!==2)throw new Error('Укажите ровно две карты своей руки');
-      if(![0,3,4,5].includes(board.length))throw new Error('На столе должно быть 0, 3, 4 или 5 карт');
-      if(foe.length!==0&&foe.length!==2)throw new Error('Укажите ровно две карты соперника или оставьте поле пустым');
-      const textCards=[...hand,...board,...foe];
-      const nums=textCards.map(x=>C.parseCard(x));
-      if(nums.some(x=>x===null))throw new Error('Неверное обозначение карты. Пример: As, 10h, Q♦');
-      if(new Set(nums).size!==nums.length)throw new Error('Одна карта не может встречаться дважды');
-      checkpoint();stage=[0,3,4,5].indexOf(board.length);
-      cards=[...nums.slice(0,2+board.length),...Array(5-board.length).fill(null)];
-      villain=foe.length?nums.slice(-2):[null,null];
-      equitySnaps=[];snapKey=null;
-      closePicker();changed();render();renderRange();
-      setText('quickStatus','Карты применены. Теперь можно рассчитать шансы.');
-    }catch(err){setText('quickStatus','Ошибка: '+err.message)}
-  }
   const validCard=x=>x===null||Number.isInteger(x)&&x>=0&&x<52;
   const safeClasses=arr=>Array.isArray(arr)?new Set(arr.filter(x=>typeof x==='string'&&C.ALL_CLASSES.has(x))):new Set();
   const safeAmount=(x,fallback)=>typeof x==='string'&&x.length<30&&x.trim()!==''&&Number.isFinite(Number(x))&&Number(x)>=0?x:String(fallback);
@@ -518,8 +494,6 @@
   $('importHistory').onclick=()=>$('importFile').click();
   $('importFile').onchange=async e=>{await importHistory(e.target.files?.[0]);e.target.value=''};
   $('historySearch').oninput=renderHistory;
-  $('applyQuick').onclick=applyQuick;
-  $('quickCards').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();applyQuick()}};
   $('undo').onclick=undo;
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape'&&selected!==null){closePicker();render()}

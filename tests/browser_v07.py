@@ -2,8 +2,15 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 import socket,subprocess,time,os,json
 root=Path(__file__).resolve().parents[1]
+
+def pick_cards(page, cards):
+    page.locator('#hole button').first.click()
+    for card in cards:
+        page.locator(f'#picker .pick[aria-label="{card}"]').click()
+    page.locator('#picker .pickerhead button').click()
+
 with sync_playwright() as p:
-    browser=p.chromium.launch(headless=True,executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+    browser=p.chromium.launch(headless=True)
     context=browser.new_context(viewport={'width':1280,'height':900},accept_downloads=True)
     page=context.new_page();errors=[];workers=[]
     page.on('pageerror',lambda exc:errors.append(str(exc)))
@@ -12,24 +19,15 @@ with sync_playwright() as p:
     page.set_content((root/'index.html').read_text(encoding='utf-8'))
     assert page.locator('footer').inner_text().find('v0.7')!=-1
     assert 'Префлоп' in page.locator('#stages').inner_text()
-    # Batch card entry and undo should restore the state exactly.
-    page.locator('#quickCards').fill('As Kh | Qd Jh 2c | 9s 8s')
-    page.locator('#applyQuick').click()
-    assert page.locator('#quickStatus').inner_text().startswith('Карты применены')
-    assert page.locator('#hole').inner_text().count('♠')==1
-    assert page.locator('#villain').inner_text().count('♠')==2
-    assert page.locator('#board .playing:not(.closed)').count()==3
+    # The picker prevents two slots from using the same card.
+    assert page.locator('#quickCards, #applyQuick').count()==0
+    page.locator('#hole button').first.click()
+    page.locator('#picker .pick[aria-label="A♠"]').click()
+    assert page.locator('#picker .pick[aria-label="A♠"]').is_disabled()
     page.locator('#undo').click()
     assert page.locator('#hole .empty').count()==2
     assert page.locator('#board .empty').count()==3
-    # Invalid or duplicate input must leave current cards unchanged.
-    page.locator('#quickCards').fill('As As | Qd Jh 2c')
-    page.locator('#applyQuick').click()
-    assert 'Ошибка' in page.locator('#quickStatus').inner_text()
-    assert page.locator('#hole .empty').count()==2
-    # Automatic stage detection and nonclosing picker.
-    page.locator('#quickCards').fill('As Ks | Qs Js 2d | Ah Ad')
-    page.locator('#quickCards').press('Enter')
+    pick_cards(page, ('A♠','K♠','Q♠','J♠','2♦','A♥','A♦'))
     assert page.locator('#board .playing:not(.closed)').count()==3
     page.locator('#hole button').nth(0).click()
     page.locator('#picker .pick[aria-label="10♠"]').click()
@@ -61,13 +59,12 @@ with sync_playwright() as p:
     page.wait_for_function("document.querySelector('#cancel').classList.contains('hidden')",timeout=15000)
     assert 'остановлен' in page.locator('#status').inner_text()
     page.screenshot(path=str(root/'preview-desktop.png'),full_page=True)
-    # Responsive and keyboard flow.
+    # Responsive picker flow.
     mobile=browser.new_page(viewport={'width':390,'height':844},device_scale_factor=1)
     mobile.on('pageerror',lambda exc:errors.append('mobile '+str(exc)))
     mobile.evaluate("""() => {const data={};Object.defineProperty(window,'localStorage',{configurable:true,value:{getItem:k=>data[k]??null,setItem:(k,v)=>data[k]=String(v),removeItem:k=>delete data[k]}})}""")
     mobile.set_content((root/'index.html').read_text(encoding='utf-8'))
-    mobile.locator('#quickCards').fill('Ah Kd Qh Jh 10h')
-    mobile.locator('#applyQuick').click()
+    pick_cards(mobile, ('A♥','K♦','Q♥','J♥','10♥'))
     assert mobile.locator('#stages .active').inner_text()=='Флоп'
     assert mobile.evaluate('document.documentElement.scrollWidth<=innerWidth+1'), 'mobile overflow'
     mobile.screenshot(path=str(root/'preview-mobile.png'),full_page=True)
@@ -88,8 +85,7 @@ with sync_playwright() as p:
             c2.set_offline(True)
             online.reload(wait_until='domcontentloaded',timeout=10000)
             assert 'Poker Masel' in online.title()
-            online.locator('#quickCards').fill('As Kh | Qd Jh 2c')
-            online.locator('#applyQuick').click()
+            pick_cards(online, ('A♠','K♥','Q♦','J♥','2♣'))
             online.locator('#run').click()
             online.wait_for_function("document.querySelector('#modeLabel').textContent==='Метод Монте-Карло'",timeout=120000)
             c2.close()
@@ -102,4 +98,4 @@ with sync_playwright() as p:
         print("SKIP live PWA browser check: run with POKER_TEST_HTTP=1 where localhost navigation is permitted")
     assert not errors, errors
     browser.close()
-    print('PASS v0.7 browser: file offline worker, batch entry, duplicate validation, undo, persistent picker, exact run, cancellation, mobile; PWA manifest/assets verified (live install not tested)')
+    print('PASS v0.7 browser: offline worker, direct card selection, duplicate validation, undo, persistent picker, exact run, cancellation, mobile; PWA manifest/assets verified (live install not tested)')

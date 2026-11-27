@@ -2,13 +2,14 @@
 // Each Pages project owns its cache, even when several share one github.io origin.
 const SCOPE = self.registration.scope;
 const PREFIX = 'poker-masel:' + encodeURIComponent(SCOPE) + ':';
-const CACHE = PREFIX + 'v0.7-pwa.1';
+const CACHE = PREFIX + 'v0.7-pwa.2';
 const ENTRY = new URL('index.html', SCOPE).href;
 const ASSETS = ['index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png']
   .map(path => new URL(path, SCOPE).href);
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
+  const requests = ASSETS.map(url => new Request(url, {cache:'reload'}));
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(requests)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
