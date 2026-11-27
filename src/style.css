@@ -60,3 +60,14 @@
 #installPanel{background:linear-gradient(145deg,#142e22,#0b211c)}
 #installApp:not([hidden]){background:#65e3a8;color:#092317;border-color:#65e3a8}
 @media(max-width:430px){.quick-entry{padding:10px}.quick-entry-row input{flex-basis:100%}.quick-entry-row .button{flex:1}}
+
+/* iPhone: honor the notch/home indicator and avoid Safari focus zoom. */
+:root{color-scheme:dark}
+select.select{-webkit-appearance:none;appearance:none;background-color:#0d1e17;background-image:linear-gradient(45deg,transparent 50%,#d0f0db 50%),linear-gradient(135deg,#d0f0db 50%,transparent 50%);background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:28px}
+[hidden]{display:none!important}
+.history{grid-template-columns:minmax(0,1fr)}
+.historyitem{min-width:0}
+.shell{padding-top:max(22px,env(safe-area-inset-top));padding-right:max(16px,env(safe-area-inset-right));padding-bottom:max(48px,env(safe-area-inset-bottom));padding-left:max(16px,env(safe-area-inset-left))}
+@media(max-width:830px){input,textarea,.select,.number,.quick-entry input{font-size:16px}}
+@media(max-width:430px){.shell{padding-top:max(12px,env(safe-area-inset-top));padding-right:max(9px,env(safe-area-inset-right));padding-bottom:max(33px,env(safe-area-inset-bottom));padding-left:max(9px,env(safe-area-inset-left))}}
+@media(max-width:360px){header{flex-wrap:wrap;gap:10px}.playing{width:42px;height:65px}.cardset{gap:4px}.panel{min-width:0}.select{min-width:0}.rangeintro .small{max-width:60%}}

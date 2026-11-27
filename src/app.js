@@ -538,10 +538,17 @@
     await p.prompt();const result=await p.userChoice;
     setText('installStatus',result?.outcome==='accepted'?'Запрос на установку принят.':'Установка отменена.');
   };
-  window.addEventListener('appinstalled',()=>setText('installStatus','Приложение установлено.'));
-  if(location.protocol==='file:')setText('installStatus','Для установки PWA нужен HTTPS или localhost. Открытие HTML-файла офлайн продолжает работать.');
-  else if('serviceWorker' in navigator && (location.protocol==='https:'||['localhost','127.0.0.1'].includes(location.hostname)))
-    navigator.serviceWorker.register('./sw.js').catch(err=>setText('installStatus','Автономная установка недоступна: '+err.message));
+  window.addEventListener('appinstalled',()=>{$('installApp').hidden=true;setText('installStatus','Приложение установлено.')});
+  if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true)
+    setText('installStatus','Poker Masel запущен как приложение.');
+  if(location.protocol==='file:')setText('offlineStatus','HTML-файл работает офлайн. Для установки на iPhone откройте опубликованный сайт по HTTPS.');
+  else if('serviceWorker' in navigator && (location.protocol==='https:'||['localhost','127.0.0.1'].includes(location.hostname))){
+    setText('offlineStatus','Подготовка к работе без сети…');
+    navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'})
+      .then(()=>navigator.serviceWorker.ready)
+      .then(()=>setText('offlineStatus','Готово к работе без сети. Можно добавить приложение на домашний экран.'))
+      .catch(()=>setText('offlineStatus','Не удалось подготовить автономный запуск. Проверьте подключение и перезагрузите страницу.'));
+  }else setText('offlineStatus','Автономный запуск недоступен в этом режиме браузера. Для установки откройте HTTPS-ссылку в Safari.');
 
   history=readHistory();render();renderRange();updatePot();renderHistory();renderTimeline();
 })();
