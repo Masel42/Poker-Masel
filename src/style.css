@@ -57,6 +57,10 @@ header{margin-bottom:16px}
 .distribution-row strong{font-variant-numeric:tabular-nums}
 .distribution-bar{grid-column:1/-1;height:7px;border-radius:6px;background:#293f35;overflow:hidden}
 .distribution-bar span{display:block;height:100%;border-radius:inherit;background:#64dca2}
+.threat-list{margin:0;border:1px solid #36513f;border-radius:9px;background:#0e2119}
+.threat-list div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:10px 12px;font-size:13px}
+.threat-list div+div{border-top:1px solid #2a4636}
+.threat-list dd{margin:0;color:#ffb2b7;font-weight:750;white-space:nowrap;font-variant-numeric:tabular-nums}
 
 .hand-legend{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;padding:0;list-style:none}
 .hand-legend li{padding:3px 7px;border-radius:5px;font-size:11px;line-height:1.4}

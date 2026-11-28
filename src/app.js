@@ -11,6 +11,7 @@
   let highlightedHand=null;
   const handName=category=>category===3?'Тройка':C.NAMES[category];
   const fmt=v=>(100*v).toFixed(1)+'%';
+  const threatPercent=new Intl.NumberFormat('ru-RU',{style:'percent',maximumFractionDigits:2});
   const currentKey=()=>JSON.stringify([cards.slice(0,2),villain,opponents]);
   const setText=(id,value)=>{$(id).textContent=value};
   const fixedOpponent=()=>villain.every(x=>x!==null)?villain.slice():null;
@@ -199,6 +200,7 @@
     for(const k of ['winbar','tiebar','losebar'])$(k).style.width='0%';
     setText('handdist','Появится после расчёта.');
     setText('modeLabel','—');setText('status','Выберите карты и запустите расчёт.');
+    $('threatSection').classList.add('hidden');
     $('nextSection').classList.add('hidden');
   }
   function renderDistribution(counts,total){
@@ -214,6 +216,30 @@
       const fill=document.createElement('span');fill.style.width=fmt(percent);
       bar.append(fill);row.append(label,value,bar);chart.append(row);
     }
+  }
+  function renderThreats(counts,total,exact){
+    const outcomes=counts.map((weight,category)=>({weight,category})).filter(outcome=>outcome.weight>0);
+    outcomes.sort((a,b)=>b.weight-a.weight||b.category-a.category);
+    const list=$('threatList');
+    list.replaceChildren();
+    for(const {weight,category} of outcomes){
+      const row=document.createElement('div');
+      const name=document.createElement('dt');
+      name.textContent=category===8?'Стрит-флеш (включая роял-флеш)':handName(category);
+      const chance=document.createElement('dd');
+      const probability=weight/total;
+      chance.textContent=probability<0.0001?'< 0,01%':threatPercent.format(probability);
+      row.append(name,chance);list.append(row);
+    }
+    let note='Вероятность, что к вскрытию хотя бы один соперник обыграет вас с этой комбинацией.';
+    if(!outcomes.length){
+      note=exact?'При этих картах соперники не могут вас обыграть.':'В симуляции не встретилось раздач, в которых соперник вас обыграл.';
+    }else if(opponents>1){
+      note+=' Если соперников несколько, одна раздача может попасть в несколько строк.';
+    }
+    setText('threatNote',note);
+    list.hidden=!outcomes.length;
+    $('threatSection').classList.remove('hidden');
   }
   function renderNext(nextStats,exact,opts,mean){
     const box=$('nextMap');box.replaceChildren();
@@ -246,12 +272,13 @@
     box.append(legend);
   }
   function present(res,exact,elapsed,nextStats,opts){
-    const {total,wins,ties,losses,equity,dist,weightTotal}=res;
+    const {total,wins,ties,losses,equity,dist,threat,weightTotal}=res;
     setText('win',fmt(wins/weightTotal));setText('tie',fmt(ties/weightTotal));setText('lose',fmt(losses/weightTotal));setText('equity',fmt(equity/weightTotal));
     $('winbar').style.width=fmt(wins/weightTotal);$('tiebar').style.width=fmt(ties/weightTotal);$('losebar').style.width=fmt(losses/weightTotal);
     const equityShare=equity/weightTotal;
     saveEquitySnapshot(opts.board,equityShare);
     renderDistribution(dist,weightTotal);
+    renderThreats(threat,weightTotal,exact);
     setText('modeLabel',exact?'Точный перебор':'Метод Монте-Карло');
     setText('status',total.toLocaleString('ru-RU')+' исходов · '+elapsed.toFixed(1)+' с.');
     renderNext(nextStats,exact,opts,equityShare);

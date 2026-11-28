@@ -28,8 +28,8 @@
       <h2 id="cards-title">Карты раздачи</h2>
       <div class="segmented" id="stages" aria-label="Этап игры"></div>
       <div class="tablefelt">
-        <div class="caption">Ваши карты</div><div class="cardset" id="hole"></div>
         <div class="caption">Общие карты</div><div class="cardset" id="board"></div>
+        <div class="caption">Ваши карты</div><div class="cardset" id="hole"></div>
       </div>
       <div class="villain-box">
         <div class="villain-header"><strong>Карты первого соперника <span class="optional">если известны</span></strong><button class="button" id="clearVillain">Сбросить</button></div>
@@ -65,6 +65,11 @@
         <div class="detail"><span>Эквити · ожидаемая доля банка</span><b id="equity">—</b></div>
         <div class="detail"><span>Текущая комбинация</span><b id="current">—</b></div>
         <div class="detail"><span>Способ расчёта</span><b id="modeLabel">—</b></div>
+      </div>
+      <div class="section hidden" id="threatSection">
+        <h3>Какие комбинации могут вас обыграть</h3>
+        <p class="small" id="threatNote"></p>
+        <dl class="threat-list" id="threatList"></dl>
       </div>
       <div class="section" id="equityTrail">
         <h3>Эквити по улицам</h3>

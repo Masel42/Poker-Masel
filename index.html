@@ -72,6 +72,10 @@ header{margin-bottom:16px}
 .distribution-row strong{font-variant-numeric:tabular-nums}
 .distribution-bar{grid-column:1/-1;height:7px;border-radius:6px;background:#293f35;overflow:hidden}
 .distribution-bar span{display:block;height:100%;border-radius:inherit;background:#64dca2}
+.threat-list{margin:0;border:1px solid #36513f;border-radius:9px;background:#0e2119}
+.threat-list div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:10px 12px;font-size:13px}
+.threat-list div+div{border-top:1px solid #2a4636}
+.threat-list dd{margin:0;color:#ffb2b7;font-weight:750;white-space:nowrap;font-variant-numeric:tabular-nums}
 
 .hand-legend{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;padding:0;list-style:none}
 .hand-legend li{padding:3px 7px;border-radius:5px;font-size:11px;line-height:1.4}
@@ -119,8 +123,8 @@ header{margin-bottom:16px}
       <h2 id="cards-title">Карты раздачи</h2>
       <div class="segmented" id="stages" aria-label="Этап игры"></div>
       <div class="tablefelt">
-        <div class="caption">Ваши карты</div><div class="cardset" id="hole"></div>
         <div class="caption">Общие карты</div><div class="cardset" id="board"></div>
+        <div class="caption">Ваши карты</div><div class="cardset" id="hole"></div>
       </div>
       <div class="villain-box">
         <div class="villain-header"><strong>Карты первого соперника <span class="optional">если известны</span></strong><button class="button" id="clearVillain">Сбросить</button></div>
@@ -156,6 +160,11 @@ header{margin-bottom:16px}
         <div class="detail"><span>Эквити · ожидаемая доля банка</span><b id="equity">—</b></div>
         <div class="detail"><span>Текущая комбинация</span><b id="current">—</b></div>
         <div class="detail"><span>Способ расчёта</span><b id="modeLabel">—</b></div>
+      </div>
+      <div class="section hidden" id="threatSection">
+        <h3>Какие комбинации могут вас обыграть</h3>
+        <p class="small" id="threatNote"></p>
+        <dl class="threat-list" id="threatList"></dl>
       </div>
       <div class="section" id="equityTrail">
         <h3>Эквити по улицам</h3>
@@ -393,6 +402,7 @@ const PokerCore = (() => {
   let highlightedHand=null;
   const handName=category=>category===3?'Тройка':C.NAMES[category];
   const fmt=v=>(100*v).toFixed(1)+'%';
+  const threatPercent=new Intl.NumberFormat('ru-RU',{style:'percent',maximumFractionDigits:2});
   const currentKey=()=>JSON.stringify([cards.slice(0,2),villain,opponents]);
   const setText=(id,value)=>{$(id).textContent=value};
   const fixedOpponent=()=>villain.every(x=>x!==null)?villain.slice():null;
@@ -581,6 +591,7 @@ const PokerCore = (() => {
     for(const k of ['winbar','tiebar','losebar'])$(k).style.width='0%';
     setText('handdist','Появится после расчёта.');
     setText('modeLabel','—');setText('status','Выберите карты и запустите расчёт.');
+    $('threatSection').classList.add('hidden');
     $('nextSection').classList.add('hidden');
   }
   function renderDistribution(counts,total){
@@ -596,6 +607,30 @@ const PokerCore = (() => {
       const fill=document.createElement('span');fill.style.width=fmt(percent);
       bar.append(fill);row.append(label,value,bar);chart.append(row);
     }
+  }
+  function renderThreats(counts,total,exact){
+    const outcomes=counts.map((weight,category)=>({weight,category})).filter(outcome=>outcome.weight>0);
+    outcomes.sort((a,b)=>b.weight-a.weight||b.category-a.category);
+    const list=$('threatList');
+    list.replaceChildren();
+    for(const {weight,category} of outcomes){
+      const row=document.createElement('div');
+      const name=document.createElement('dt');
+      name.textContent=category===8?'Стрит-флеш (включая роял-флеш)':handName(category);
+      const chance=document.createElement('dd');
+      const probability=weight/total;
+      chance.textContent=probability<0.0001?'< 0,01%':threatPercent.format(probability);
+      row.append(name,chance);list.append(row);
+    }
+    let note='Вероятность, что к вскрытию хотя бы один соперник обыграет вас с этой комбинацией.';
+    if(!outcomes.length){
+      note=exact?'При этих картах соперники не могут вас обыграть.':'В симуляции не встретилось раздач, в которых соперник вас обыграл.';
+    }else if(opponents>1){
+      note+=' Если соперников несколько, одна раздача может попасть в несколько строк.';
+    }
+    setText('threatNote',note);
+    list.hidden=!outcomes.length;
+    $('threatSection').classList.remove('hidden');
   }
   function renderNext(nextStats,exact,opts,mean){
     const box=$('nextMap');box.replaceChildren();
@@ -628,12 +663,13 @@ const PokerCore = (() => {
     box.append(legend);
   }
   function present(res,exact,elapsed,nextStats,opts){
-    const {total,wins,ties,losses,equity,dist,weightTotal}=res;
+    const {total,wins,ties,losses,equity,dist,threat,weightTotal}=res;
     setText('win',fmt(wins/weightTotal));setText('tie',fmt(ties/weightTotal));setText('lose',fmt(losses/weightTotal));setText('equity',fmt(equity/weightTotal));
     $('winbar').style.width=fmt(wins/weightTotal);$('tiebar').style.width=fmt(ties/weightTotal);$('losebar').style.width=fmt(losses/weightTotal);
     const equityShare=equity/weightTotal;
     saveEquitySnapshot(opts.board,equityShare);
     renderDistribution(dist,weightTotal);
+    renderThreats(threat,weightTotal,exact);
     setText('modeLabel',exact?'Точный перебор':'Метод Монте-Карло');
     setText('status',total.toLocaleString('ru-RU')+' исходов · '+elapsed.toFixed(1)+' с.');
     renderNext(nextStats,exact,opts,equityShare);
